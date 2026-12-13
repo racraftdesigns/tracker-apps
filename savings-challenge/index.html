@@ -357,12 +357,20 @@ const goal = ch => ch.cells.reduce((a, c) => a + c.amt, 0);
 const doneN = ch => ch.cells.filter(c => c.done).length;
 const progress = ch => ch.type === 'nospend' ? pct(doneN(ch), ch.cells.length) : pct(saved(ch), goal(ch));
 function streak() { const days = new Set(S.log.map(l => l.date)); let d = today(); if (!days.has(d)) d = addDays(d, -1); let n = 0; while (days.has(d)) { n++; d = addDays(d, -1); } return n; }
+const TDESC = { env100: '100 boxes from $1 to $100, $5,050 in total. Nothing to set up.', week52: 'One box a week for 52 weeks. Each week you save a bit more.', custom: 'Pick your own total and split it into equal boxes.', nospend: 'Tick off each day you spend nothing extra.' };
 function newChallenge(type) {
-  const f = [{ k: 'name', label: 'Name', value: TYPES[type || 'env100'], req: true }, { k: 'type', label: 'Challenge', type: 'select', value: type || 'env100', options: Object.entries(TYPES) }];
-  f.push({ k: 'mult', label: '52 Week: amount for week 1', type: 'number', value: 1, hint: 'Week 1 = this amount, week 2 = double, and so on. $1 gives $1,378 a year, $5 gives $6,890.' });
-  f.push({ k: 'goal', label: 'Custom goal: total amount', type: 'number', value: 1000 });
-  f.push({ k: 'count', label: 'Custom: number of boxes (or days for No-Spend)', type: 'number', value: type === 'nospend' ? 30 : 20 });
-  form({ title: 'New challenge', fields: f, submit: 'Start', onSave: v => { const ch = { id: uid(), name: v.name, type: v.type, created: today(), cells: makeCells(v.type, v) }; S.challenges.push(ch); S.active = ch.id; TAB = 'home'; setTimeout(() => confetti(.5), 100); } });
+const t0 = TYPES[type] ? type : 'env100';
+const f = [{ k: 'type', label: 'Challenge', type: 'select', value: t0, options: Object.entries(TYPES), hint: TDESC[t0] }, { k: 'name', label: 'Name', value: TYPES[t0], req: true }];
+f.push({ k: 'mult', label: 'Amount for week 1', type: 'number', value: 1, only: ['week52'], hint: 'Week 1 = this amount, week 2 = double, and so on. $1 gives $1,378 a year, $5 gives $6,890.' });
+f.push({ k: 'goal', label: 'Total amount', type: 'number', value: 1000, only: ['custom'] });
+f.push({ k: 'count', label: 'Number of boxes', type: 'number', value: 20, only: ['custom'], hint: 'Your total is split evenly between the boxes.' });
+f.push({ k: 'days', label: 'Number of days', type: 'number', value: 30, only: ['nospend'], hint: 'From 5 to 120 days.' });
+form({ title: 'New challenge', fields: f, submit: 'Start', onSave: v => { const o = { mult: v.mult, goal: v.goal, count: v.type === 'nospend' ? v.days : v.count }; const ch = { id: uid(), name: v.name, type: v.type, created: today(), cells: makeCells(v.type, o) }; S.challenges.push(ch); S.active = ch.id; TAB = 'home'; setTimeout(() => confetti(.5), 100); } });
+const sel = document.getElementById('f_type'), nm = document.getElementById('f_name');
+let auto = true;
+nm.addEventListener('input', () => { const v = nm.value.trim(); auto = !v || Object.values(TYPES).includes(v); });
+const sync = () => { const t = sel.value; f.forEach(x => { if (!x.only) return; const el = document.getElementById('f_' + x.k); if (el) el.closest('.fld').style.display = x.only.includes(t) ? '' : 'none'; }); const h = sel.closest('.fld').querySelector('.hint'); if (h) h.textContent = TDESC[t]; if (auto) nm.value = TYPES[t]; };
+sel.addEventListener('change', sync); sync();
 }
 function cellLabel(ch, c) { return ch.type === 'env100' ? c.n : ch.type === 'nospend' ? c.n : ch.type === 'week52' ? c.n : c.n; }
 APP.views = {
