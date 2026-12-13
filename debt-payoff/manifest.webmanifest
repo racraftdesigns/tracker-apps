@@ -1,0 +1,30 @@
+{
+ "name": "Debt Payoff Tracker",
+ "short_name": "Debt Free",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#EB2F80",
+ "theme_color": "#EB2F80",
+ "description": "Snowball and avalanche debt payoff tracker that fills up with every payment.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
