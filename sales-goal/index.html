@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sales Goal Tracker</title>
+<meta name="description" content="Monthly sales goal tracker for Etsy sellers and small businesses, with milestones and confetti.">
+<meta name="theme-color" content="#E86A2E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sales Goal">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:wght@400;600;700&family=Fredoka:wght@500;700&family=Syne:wght@600;800&family=JetBrains+Mono:wght@400;700&family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb),system-ui,sans-serif;font-size:16px;line-height:1.35;-webkit-tap-highlight-color:transparent;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#decor svg{position:absolute;inset:0;width:100%;height:100%}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+#top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#top .t{flex:1;min-width:0}
+#top .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+#top h1{margin:0;font-family:var(--fh),var(--fb),sans-serif;font-weight:var(--hw,800);font-size:28px;line-height:1.05;letter-spacing:var(--hls,0)}
+.iconbtn{width:46px;height:46px;flex:none;border-radius:var(--rb,16px);border:var(--bw) solid var(--bc);background:var(--card);color:var(--cardInk);display:flex;align-items:center;justify-content:center;box-shadow:var(--shs)}
+.iconbtn svg{width:22px;height:22px}
+main{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);color:var(--cardInk);border-radius:var(--r);border:var(--bw) solid var(--bc);box-shadow:var(--sh);padding:16px;position:relative}
+.card.acc{background:var(--acc);color:var(--accInk)}
+.card.acc2{background:var(--acc2);color:var(--acc2Ink)}
+.card.flat{background:transparent;border:none;box-shadow:none;padding:4px 2px;color:inherit}
+.h{font-family:var(--fh),sans-serif;font-weight:var(--hw,800);letter-spacing:var(--hls,0);margin:0;line-height:1.05}
+.h2{font-family:var(--fh),sans-serif;font-weight:var(--hw,800);font-size:20px;margin:0 0 8px;letter-spacing:var(--hls,0)}
+.num{font-family:var(--fn,var(--fh)),sans-serif;font-weight:var(--hw,800);font-size:52px;line-height:.95;letter-spacing:var(--nls,-1px)}
+.sub{font-size:14px;opacity:.8}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.row{display:flex;align-items:center;gap:10px}
+.row.sb{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.bar{height:16px;border-radius:99px;background:var(--barBg);overflow:hidden;border:var(--barBw,0) solid var(--bc)}
+.bar>i{display:block;height:100%;background:var(--barFill,var(--acc));border-radius:inherit;transition:width .7s cubic-bezier(.2,.9,.3,1.2)}
+.bar.sm{height:10px}
+.grid{display:grid;gap:6px}
+.cell{border:none;padding:0;min-height:30px;aspect-ratio:1;border-radius:var(--rc,10px);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;transition:transform .15s}
+.cell.on{background:var(--on);color:var(--onInk);box-shadow:var(--onSh,none)}
+.cell.off{background:var(--off);color:var(--offInk);border:var(--offB,none)}
+.cell:active{transform:scale(.9)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:var(--rb,16px);border:var(--bw) solid var(--bc);background:var(--acc);color:var(--accInk);font-weight:800;font-family:var(--fbtn,var(--fb)),sans-serif;font-size:17px;box-shadow:var(--shs);text-decoration:none}
+.btn.wide{width:100%}
+.btn svg,.pill svg{width:20px;height:20px;flex:none}
+.btn.ghost{background:var(--card);color:var(--cardInk)}
+.btn.alt{background:var(--acc2);color:var(--acc2Ink)}
+.btn.sm{min-height:40px;font-size:14px;padding:0 12px}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.45}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:800;background:var(--acc2);color:var(--acc2Ink);border:var(--bw) solid var(--bc)}
+.pill.ghost{background:transparent;color:inherit}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border-radius:99px;padding:9px 14px;font-weight:800;font-size:14px;border:var(--bw) solid var(--bc);background:var(--card);color:var(--cardInk)}
+.seg button.on{background:var(--acc);color:var(--accInk)}
+.list{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:800}
+.item .t small{display:block;opacity:.75;font-size:13px}
+.check{width:32px;height:32px;flex:none;border-radius:var(--rk,10px);border:2.5px solid var(--acc);background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+.check.on{background:var(--acc);border-color:var(--acc)}
+.check{color:var(--accInk)}
+.check svg{width:18px;height:18px;opacity:0}
+.check.on svg{opacity:1}
+.done-t{text-decoration:line-through;opacity:.6}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat .v{font-family:var(--fn,var(--fh)),sans-serif;font-weight:var(--hw,800);font-size:26px;line-height:1}
+.stat .k{font-size:12px;font-weight:700;opacity:.8;margin-top:4px}
+.empty{text-align:center;padding:22px 10px;opacity:.85}
+.hero{display:flex;justify-content:center}
+.hero svg{max-width:100%;height:auto}
+.link{background:none;border:none;padding:0;color:inherit;text-decoration:underline;font-weight:700}
+.small{font-size:12px;opacity:.75}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+/* nav */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;pointer-events:none}
+#tabs .in{pointer-events:auto;display:flex;gap:4px;background:var(--navBg);border:var(--bw) solid var(--bc);border-radius:24px;padding:6px;box-shadow:var(--shs),0 8px 24px rgba(0,0,0,.14);max-width:500px;width:100%}
+#tabs button{flex:1;border:none;background:transparent;color:var(--navInk);border-radius:18px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;min-height:50px}
+#tabs button svg{width:22px;height:22px}
+#tabs button.on{background:var(--navAct);color:var(--navActInk)}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+#sheet.open{display:flex}
+#sheet .box{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--card);color:var(--cardInk);border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:800}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line2,rgba(0,0,0,.2));background:var(--field,#fff);color:var(--fieldInk,#141414);padding:10px 12px;font-size:16px}
+.fld textarea{min-height:80px}
+.fld .hint{font-size:12px;opacity:.75}
+.fbtns{display:flex;gap:10px;margin-top:6px}
+.fbtns .btn{flex:1}
+.btn.danger{background:#D93025;color:#fff}
+.skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.skin{border-radius:20px;padding:0;overflow:hidden;border:3px solid transparent;text-align:left;background:#fff;color:#141414}
+.skin.on{border-color:var(--acc)}
+.skin .pv{height:92px;position:relative;display:flex;align-items:flex-end;gap:5px;padding:10px}
+.skin .pv i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.8);display:block}
+.skin .nm{padding:9px 10px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+/* toast */
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%) translateY(-120px);z-index:30;background:var(--toastBg,#141414);color:var(--toastInk,#fff);border-radius:99px;padding:12px 20px;font-weight:800;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.big{font-family:var(--fh),sans-serif;font-size:22px;padding:16px 26px}
+#fx{position:fixed;inset:0;z-index:25;pointer-events:none;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.bar>i{transition:none}}
+.card.acc .bar{background:rgba(255,255,255,.35);border-color:transparent}.card.acc .bar>i{background:var(--acc2)}
+.card .btn.ghost{background:var(--barBg);color:var(--cardInk)}
+</style>
+<style id="appcss"></style>
+<style id="skincss"></style>
+</head>
+<body>
+<div id="decor"></div>
+<div id="app"><header id="top"></header><main id="main"></main></div>
+<nav id="tabs"></nav>
+<div id="sheet"></div>
+<canvas id="fx"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="restorefile" accept=".json,application/json" hidden>
+<script>
+"use strict";
+/* Dopamine app engine. The app file defines APP before calling start(). */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const today = () => ymd(new Date());
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return ymd(x); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pct = (a, b) => b > 0 ? clamp(Math.round(a / b * 100), 0, 100) : 0;
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isNaN(n) ? 0 : n; };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const fmtDate = d => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return MONTHS[x.getMonth()].slice(0, 3) + ' ' + x.getDate() + ', ' + x.getFullYear(); };
+const fmtShort = d => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return MONTHS[x.getMonth()].slice(0, 3) + ' ' + x.getDate(); };
+let S = null, TAB = null;
+const KEY = () => 'fun.' + APP.id + '.v1';
+function load() {
+  let d = null;
+  try { const r = localStorage.getItem(KEY()); if (r) d = JSON.parse(r); } catch (e) {}
+  S = Object.assign(APP.blank(), d || {});
+  if (!S.skin || !APP.skins.some(k => k.id === S.skin)) S.skin = APP.skins[0].id;
+  if (!S.cur) S.cur = '$';
+}
+function save() { try { localStorage.setItem(KEY(), JSON.stringify(S)); } catch (e) { toast('Could not save on this device. Download a backup in More.'); } }
+const money = n => { n = Number(n) || 0; const d = Math.abs(n % 1) > 0.001 ? 2 : 0; return (n < 0 ? '-' : '') + S.cur + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+
+/* ---------- icons ---------- */
+const IC = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.6l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/></svg>',
+  gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M2.5 9h19M12 9v11M12 9c-3-4-7-3-6 0M12 9c3-4 7-3 6 0"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="12" rx="3"/><path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2"/></svg>',
+  baby: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="11" r=".9" fill="currentColor"/><circle cx="15" cy="11" r=".9" fill="currentColor"/><path d="M9.5 15c1.5 1.3 3.5 1.3 5 0M12 3.5c-1 1.5 0 3 1.5 2.5"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>'
+};
+const checkBtn = (on, act, attrs) => `<button class="check${on ? ' on' : ''}" data-act="${act}" ${attrs || ''} aria-pressed="${on ? 'true' : 'false'}" aria-label="${on ? 'Mark not done' : 'Mark done'}">${IC.check}</button>`;
+const bar = (p, cls) => `<div class="bar ${cls || ''}" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`;
+const skin = () => APP.skins.find(k => k.id === S.skin) || APP.skins[0];
+const hero = key => { const h = skin().hero; const v = h && (typeof h === 'string' ? h : h[key || 'home']); return v ? `<div class="hero">${v}</div>` : ''; };
+
+/* ---------- skins ---------- */
+function applySkin() {
+  const k = skin(); const root = document.documentElement;
+  Object.entries(k.vars).forEach(([n, v]) => root.style.setProperty('--' + n, v));
+  $('#skincss').textContent = k.css || '';
+  $('#decor').innerHTML = k.decor || '';
+  document.body.dataset.skin = k.id;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', k.vars.bg);
+}
+function openSkins() {
+  sheet(`<h2 class="h2">Pick your design</h2><p class="sub" style="margin:0 0 12px">Your entries stay the same, only the look changes.</p>
+  <div class="skins">${APP.skins.map(k => `<button class="skin${k.id === S.skin ? ' on' : ''}" data-act="setSkin" data-id="${k.id}"><div class="pv" style="background:${k.vars.bg}">${[k.vars.acc, k.vars.acc2, k.vars.on].map(c => `<i style="background:${c}"></i>`).join('')}</div><div class="nm" style="font-family:'${k.vars.fh}',sans-serif">${esc(k.name)}${k.id === S.skin ? '<span>&#10003;</span>' : ''}</div></button>`).join('')}</div>
+  <div class="fbtns"><button class="btn ghost" data-act="closeSheet">Done</button></div>`);
+}
+
+/* ---------- ui ---------- */
+let toastT = null;
+function toast(msg, big) { const t = $('#toast'); t.textContent = msg; t.className = 'show' + (big ? ' big' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = big ? 'big' : '', big ? 2600 : 1900); }
+function sheet(html) { const s = $('#sheet'); s.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`; s.classList.add('open'); const f = s.querySelector('input,select,textarea'); if (f && f.type !== 'date') setTimeout(() => f.focus(), 60); }
+function closeSheet() { $('#sheet').classList.remove('open'); $('#sheet').innerHTML = ''; }
+let FORM = null;
+function form(o) {
+  FORM = o;
+  const fl = o.fields.map(f => {
+    const id = 'f_' + f.k; const v = f.value == null ? '' : f.value;
+    let input;
+    if (f.type === 'select') input = `<select id="${id}" name="${f.k}">${f.options.map(op => `<option value="${esc(op[0])}"${String(op[0]) === String(v) ? ' selected' : ''}>${esc(op[1])}</option>`).join('')}</select>`;
+    else if (f.type === 'textarea') input = `<textarea id="${id}" name="${f.k}">${esc(v)}</textarea>`;
+    else input = `<input id="${id}" name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}"${f.type === 'number' ? ` inputmode="decimal" step="${f.step || 'any'}"` : ''}${f.min != null ? ` min="${f.min}"` : ''}${f.ph ? ` placeholder="${esc(f.ph)}"` : ''}${f.req ? ' required' : ''}>`;
+    return `<div class="fld"><label for="${id}">${esc(f.label)}</label>${input}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ''}</div>`;
+  }).join('');
+  sheet(`<form id="sheetform" novalidate><h2 class="h2">${esc(o.title)}</h2>${fl}<div class="fbtns">${o.onDelete ? '<button type="button" class="btn danger" data-act="formDel">Delete</button>' : ''}<button type="button" class="btn ghost" data-act="closeSheet">Cancel</button><button type="submit" class="btn">${esc(o.submit || 'Save')}</button></div></form>`);
+}
+function confirmBox(text, ok, fn, safe) { FORM = { onOk: fn }; sheet(`<h2 class="h2">${esc(text)}</h2><div class="fbtns"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn${safe ? '' : ' danger'}" data-act="confirmOk">${esc(ok)}</button></div>`); }
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'sheetform') return; e.preventDefault();
+  const vals = {}; FORM.fields.forEach(f => { const el = e.target.elements[f.k]; vals[f.k] = el ? el.value.trim() : ''; });
+  const miss = FORM.fields.find(f => f.req && !vals[f.k]);
+  if (miss) { toast('Please fill in: ' + miss.label); return; }
+  const r = FORM.onSave(vals); if (r === false) return; closeSheet(); save(); render();
+});
+
+/* ---------- confetti ---------- */
+const FX = { parts: [], run: false };
+function confetti(power, x, y) {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) power = Math.min(power, .3);
+  const cv = $('#fx'); const W = cv.width = innerWidth * devicePixelRatio; const H = cv.height = innerHeight * devicePixelRatio;
+  const cs = getComputedStyle(document.documentElement); const cols = ['c1', 'c2', 'c3', 'c4', 'c5'].map(c => cs.getPropertyValue('--' + c).trim() || '#FF4F8B');
+  const n = Math.round(30 + 170 * power); const ox = (x == null ? innerWidth / 2 : x) * devicePixelRatio; const oy = (y == null ? innerHeight * .35 : y) * devicePixelRatio;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2; const sp = (4 + Math.random() * 10 * (0.5 + power)) * devicePixelRatio;
+    FX.parts.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6 * devicePixelRatio * power, r: (4 + Math.random() * 6) * devicePixelRatio, c: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, sh: i % 3, life: 0 });
+  }
+  if (navigator.vibrate) { try { navigator.vibrate(power > .6 ? [20, 40, 30] : 12); } catch (e) {} }
+  if (!FX.run) { FX.run = true; requestAnimationFrame(tick); }
+  function tick() {
+    const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, W, H);
+    FX.parts = FX.parts.filter(p => p.life < 140 && p.y < H + 40);
+    FX.parts.forEach(p => {
+      p.life++; p.vy += .32 * devicePixelRatio; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, (140 - p.life) / 40);
+      if (p.sh === 0) ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); else if (p.sh === 1) { ctx.beginPath(); ctx.arc(0, 0, p.r * .7, 0, 7); ctx.fill(); } else { ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(p.r, p.r); ctx.lineTo(-p.r, p.r); ctx.fill(); }
+      ctx.restore();
+    });
+    if (FX.parts.length) requestAnimationFrame(tick); else { FX.run = false; ctx.clearRect(0, 0, W, H); }
+  }
+}
+function celebrate(msg) { confetti(1); toast(msg, true); }
+function sparkAt(el, power) { const r = el.getBoundingClientRect(); confetti(power || .15, r.left + r.width / 2, r.top + r.height / 2); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+const MILESTONES = [25, 50, 75, 100];
+function milestoneCross(before, after) { return MILESTONES.filter(m => before < m && after >= m).pop(); }
+const MSG = { 25: 'A quarter done!', 50: 'Halfway there!', 75: 'Three quarters, wow!', 100: 'You did it!' };
+
+/* ---------- more tab ---------- */
+function moreView() {
+  const k = skin(); const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  return `<div class="card"><div class="lbl">Design</div><div class="row sb" style="margin-top:6px"><div class="h" style="font-size:22px">${esc(k.name)}</div><button class="btn sm" data-act="skins">${IC.palette}Change</button></div></div>
+  ${APP.moreExtra ? APP.moreExtra() : ''}
+  <div class="card"><div class="lbl">Currency</div><div class="seg" style="margin-top:8px">${['$', '€', '£', 'CA$', 'A$'].map(c => `<button class="${S.cur === c ? 'on' : ''}" data-act="cur" data-v="${c}">${c}</button>`).join('')}</div></div>
+  <div class="card"><div class="h2">Your data</div><p class="sub" style="margin:0 0 12px">Everything you enter is saved only on this device, in this browser. It does not sync between phone and computer. Download a backup now and then, and use it to move your data to another device.</p>
+  <div class="row wrap"><button class="btn sm" data-act="backup">Download backup</button><button class="btn sm ghost" data-act="restore">Restore backup</button></div>
+  ${S.lastBackup ? `<p class="small" style="margin:10px 0 0">Last backup: ${fmtDate(S.lastBackup)}</p>` : ''}</div>
+  ${standalone ? '' : `<div class="card"><div class="h2">Add to your home screen</div><p class="sub" style="margin:0">iPhone: Safari, tap Share, then Add to Home Screen. Android: Chrome menu, then Install app or Add to Home screen. It then opens like an app and works offline.</p></div>`}
+  ${APP.disclaimer ? `<p class="small" style="margin:4px 2px">${esc(APP.disclaimer)}</p>` : ''}
+  <div class="card"><button class="link" data-act="reset" style="color:#D93025">Erase all data on this device</button></div>`;
+}
+
+/* ---------- render ---------- */
+function render() {
+  const tab = APP.tabs.find(t => t.id === TAB) || APP.tabs[0]; TAB = tab.id;
+  $('#top').innerHTML = `<div class="t"><div class="eyebrow">${esc(APP.eyebrow)}</div><h1>${esc(tab.title || APP.title)}</h1></div><button class="iconbtn" data-act="skins" aria-label="Change design">${IC.palette}</button>`;
+  $('#main').innerHTML = tab.id === 'more' ? moreView() : APP.views[tab.id]();
+  $('#tabs').innerHTML = `<div class="in">${APP.tabs.map(t => `<button class="${t.id === TAB ? 'on' : ''}" data-act="tab" data-id="${t.id}" aria-label="${esc(t.label)}">${IC[t.icon]}<span>${esc(t.label)}</span></button>`).join('')}</div>`;
+  if (APP.after) APP.after(TAB);
+}
+const CORE_ACT = {
+  tab: d => { TAB = d.id; render(); scrollTo(0, 0); },
+  skins: () => openSkins(),
+  setSkin: d => { S.skin = d.id; save(); applySkin(); render(); openSkins(); confetti(.35); },
+  closeSheet: () => closeSheet(),
+  cur: d => { S.cur = d.v; save(); render(); },
+  confirmOk: () => { const f = FORM.onOk; closeSheet(); f(); save(); render(); },
+  formDel: (d, el) => { if (el.dataset.sure) { const f = FORM.onDelete; closeSheet(); f(); save(); render(); } else { el.dataset.sure = '1'; el.textContent = 'Tap again to delete'; } },
+  backup: () => {
+    S.lastBackup = today(); save();
+    const blob = new Blob([JSON.stringify({ app: APP.id, saved: new Date().toISOString(), data: S }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = APP.id + '-backup-' + today() + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); render();
+  },
+  restore: () => $('#restorefile').click(),
+  reset: () => confirmBox('Erase all data on this device? This cannot be undone.', 'Erase', () => { const k = S.skin, c = S.cur; S = APP.blank(); S.skin = k; S.cur = c; if (APP.onReset) APP.onReset(); toast('All clear'); })
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) { if (e.target.id === 'sheet') closeSheet(); return; }
+  const fn = CORE_ACT[el.dataset.act] || APP.act[el.dataset.act]; if (!fn) return; e.preventDefault(); fn(el.dataset, el, e);
+});
+document.addEventListener('change', e => { const el = e.target.closest('[data-chg]'); if (el && APP.act[el.dataset.chg]) APP.act[el.dataset.chg](el.dataset, el, e); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('open')) closeSheet(); });
+function start() {
+  load(); applySkin(); TAB = APP.tabs[0].id;
+  $('#restorefile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+    rd.onload = () => { try { const j = JSON.parse(rd.result); if (j.app !== APP.id || !j.data) throw 0; confirmBox('Replace what is on this device with the backup from ' + fmtDate(j.saved.slice(0, 10)) + '?', 'Restore', () => { S = Object.assign(APP.blank(), j.data); applySkin(); toast('Backup restored'); }); } catch (err) { toast('That file is not a backup of this app'); } e.target.value = ''; };
+    rd.readAsText(f);
+  });
+  if (APP.init) APP.init();
+  render();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+/* ---------- skin defaults ---------- */
+const SKIN_DEF = { bg: '#FFF', ink: '#141414', card: '#FFF', cardInk: '#141414', acc: '#FF4F8B', accInk: '#FFF', acc2: '#FFE14D', acc2Ink: '#141414',
+  on: '#FF4F8B', onInk: '#FFF', off: '#F1F1F1', offInk: '#555', barBg: 'rgba(0,0,0,.1)', line: 'rgba(0,0,0,.1)', r: '24px', rb: '16px', rc: '10px', rk: '10px',
+  bw: '0px', bc: 'transparent', sh: '0 8px 24px rgba(0,0,0,.08)', shs: 'none', fh: 'system-ui', fb: 'system-ui', hw: '800', navBg: '#FFF', navInk: '#555', navAct: '#141414', navActInk: '#FFF',
+  c1: '#FF4F8B', c2: '#FFC531', c3: '#7B61FF', c4: '#2BC4A0', c5: '#FF7A45', toastBg: '#141414', toastInk: '#FFF', field: '#FFF', fieldInk: '#141414' };
+const mkSkin = o => Object.assign({}, o, { vars: Object.assign({}, SKIN_DEF, o.vars) });
+
+/* ===== Sales Goal ===== */
+const APP = {
+  id: 'sales', title: 'Sales Goal', eyebrow: 'Sales Goal Tracker',
+  tabs: [{ id: 'home', label: 'Goal', icon: 'home', title: 'This month' }, { id: 'hist', label: 'History', icon: 'chart', title: 'Month by month' }, { id: 'wins', label: 'Wins', icon: 'trophy', title: 'Your wins' }, { id: 'more', label: 'More', icon: 'more', title: 'Settings' }],
+  blank: () => ({ defGoal: 5000, goals: {}, sales: [], month: null }),
+  skins: [
+    mkSkin({ id: 'groovy', name: 'Groovy 70s', vars: { bg: '#FBEBD0', ink: '#4A2412', card: '#FFF6E6', cardInk: '#4A2412', acc: '#E86A2E', accInk: '#FFFFFF', acc2: '#F2A33A', acc2Ink: '#4A2412', barBg: '#F3DDB8', barFill: '#E86A2E', line: '#F3DDB8', r: '26px', rb: '99px', fh: 'Shrikhand', fb: 'DM Sans', fn: 'Shrikhand', hw: '400', navBg: '#4A2412', navInk: '#F3DDB8', navAct: '#F2A33A', navActInk: '#4A2412', c1: '#E86A2E', c2: '#F2A33A', c3: '#C9922D', c4: '#7A3B1E', c5: '#FFF6E6' }, css: '.num{font-weight:400}' }),
+    mkSkin({ id: 'rocket', name: 'Lift Off', vars: { bg: '#FFE7F0', ink: '#2B1B5C', card: '#FFFFFF', cardInk: '#2B1B5C', acc: '#7C5CFF', accInk: '#FFFFFF', acc2: '#FF4F8B', acc2Ink: '#FFFFFF', barBg: '#F3EEFF', barFill: '#FF4F8B', line: '#F0E8FF', r: '24px', rb: '20px', fh: 'Fredoka', fb: 'Fredoka', hw: '700', navBg: '#FFFFFF', navInk: '#2B1B5C', navAct: '#2B1B5C', navActInk: '#FFFFFF', c1: '#7C5CFF', c2: '#FF4F8B', c3: '#FFB020', c4: '#9FE7FF', c5: '#2B1B5C' } }),
+    mkSkin({ id: 'chrome', name: 'Y2K Chrome', vars: { bg: '#C9D4FF', ink: '#13204F', card: '#FFFFFF', cardInk: '#13204F', acc: '#13204F', accInk: '#C9D4FF', acc2: '#8A9BFF', acc2Ink: '#13204F', barBg: '#FFFFFF', barFill: 'linear-gradient(180deg,#F5F7FF 0%,#9BA9E8 55%,#E6EAFF 100%)', barBw: '3px', line: '#DDE3FF', r: '22px', bw: '3px', bc: '#13204F', sh: 'none', fh: 'Syne', fb: 'Syne', hw: '800', nls: '-3px', navBg: '#FFFFFF', navInk: '#13204F', navAct: '#13204F', navActInk: '#C9D4FF', c1: '#FFFFFF', c2: '#8A9BFF', c3: '#13204F', c4: '#FF9BEA', c5: '#C9D4FF' },
+      css: '.mtitle{font-size:18px!important}.num.big{font-size:56px;color:#FFF;-webkit-text-stroke:2px #13204F;text-shadow:4px 4px 0 #8A9BFF}.bar{height:30px;padding:3px}.bar>i{border:2px solid #13204F}',
+      decor: '<svg aria-hidden="true"><g fill="#FFFFFF"><svg x="82%" y="70" overflow="visible"><path d="M0 0 l5 18 l18 5 l-18 5 l-5 18 l-5 -18 l-18 -5 l18 -5Z"/></svg><svg x="10%" y="40%" overflow="visible"><path d="M0 0 l3 10 l10 3 l-10 3 l-3 10 l-3 -10 l-10 -3 l10 -3Z"/></svg><svg x="88%" y="62%" overflow="visible"><path d="M0 0 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4 l14 -4Z"/></svg></g></svg>' }),
+    mkSkin({ id: 'terminal', name: 'Ticker Terminal', vars: { bg: '#07110B', ink: '#7CFFA4', card: '#0B1A11', cardInk: '#B4F5C9', acc: '#7CFFA4', accInk: '#07110B', acc2: '#FFD84A', acc2Ink: '#07110B', barBg: '#16331F', barFill: '#7CFFA4', line: '#16331F', r: '4px', rb: '4px', rk: '2px', bw: '1.5px', bc: '#1F5A33', sh: 'none', fh: 'JetBrains Mono', fb: 'JetBrains Mono', hw: '700', nls: '-2px', navBg: '#0B1A11', navInk: '#4FC27A', navAct: '#7CFFA4', navActInk: '#07110B', c1: '#7CFFA4', c2: '#FFD84A', c3: '#4FC27A', c4: '#FFFFFF', c5: '#1F5A33', toastBg: '#7CFFA4', toastInk: '#07110B', field: '#07110B', fieldInk: '#7CFFA4', line2: '#1F5A33' }, css: 'body{font-size:15px}#tabs .in{border-radius:6px}#tabs button{border-radius:4px}.pill,.seg button{border-radius:4px}' }),
+    mkSkin({ id: 'confetti', name: 'Confetti Pop', vars: { bg: '#FFFFFF', ink: '#1B1B1B', card: '#FFF5FA', cardInk: '#1B1B1B', acc: '#FF2D8D', accInk: '#FFFFFF', acc2: '#FFC700', acc2Ink: '#1B1B1B', barBg: '#FFE3F0', barFill: '#FF2D8D', line: '#FFE3F0', r: '24px', rb: '20px', fh: 'Bagel Fat One', fb: 'DM Sans', fn: 'Bagel Fat One', hw: '400', navBg: '#1B1B1B', navInk: '#FFFFFF', navAct: '#FF2D8D', navActInk: '#FFFFFF', c1: '#FF2D8D', c2: '#00B3FF', c3: '#FFC700', c4: '#00C27A', c5: '#7A4DFF' },
+      css: '.num.big{font-size:76px;color:#FF2D8D}.stats .stat:nth-child(1){background:#FFC700}.stats .stat:nth-child(2){background:#00B3FF;color:#fff}.stats .stat:nth-child(3){background:#7A4DFF;color:#fff}.stats .stat:nth-child(4){background:#00C27A;color:#fff}',
+      decor: '<svg aria-hidden="true"><defs><pattern id="cf" width="190" height="230" patternUnits="userSpaceOnUse"><rect x="20" y="20" width="14" height="6" rx="2" fill="#FF2D8D" transform="rotate(30 27 23)"/><rect x="140" y="50" width="14" height="6" rx="2" fill="#00B3FF" transform="rotate(-20 147 53)"/><circle cx="100" cy="120" r="6" fill="#FFC700"/><rect x="160" y="180" width="12" height="6" rx="2" fill="#00C27A" transform="rotate(50 166 183)"/><circle cx="30" cy="190" r="5" fill="#7A4DFF"/><path d="M60 80 q8 -10 16 0 t16 0" fill="none" stroke="#FF2D8D" stroke-width="4" stroke-linecap="round"/></pattern></defs><rect width="100%" height="100%" fill="url(#cf)"/></svg>' })
+  ],
+  disclaimer: 'For tracking your own sales goals. Not tax or accounting advice.'
+};
+const curM = () => today().slice(0, 7);
+const mon = () => S.month || curM();
+const mLabel = m => MONTHS[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+const prevM = m => { const x = new Date(m + '-15T12:00:00'); x.setMonth(x.getMonth() - 1); return ymd(x).slice(0, 7); };
+const goalOf = m => S.goals[m] != null ? S.goals[m] : S.defGoal;
+const inM = m => S.sales.filter(s => s.date.startsWith(m));
+const totalOf = m => inM(m).reduce((a, s) => a + s.amt, 0);
+const ordersOf = m => inM(m).reduce((a, s) => a + (s.qty || 1), 0);
+function meter(p, tot, g) {
+  if (S.skin === 'groovy') {
+    const arcs = [[150, '#E86A2E'], [120, '#F2A33A'], [90, '#C9922D'], [60, '#7A3B1E']];
+    return `<div class="hero"><svg viewBox="0 0 374 200" width="100%" role="img" aria-label="Rainbow ${p}% full">${arcs.map(([r, c]) => `<path d="M${187 - r} 195 A${r} ${r} 0 0 1 ${187 + r} 195" fill="none" stroke="#F3DDB8" stroke-width="26"/><path d="M${187 - r} 195 A${r} ${r} 0 0 1 ${187 + r} 195" fill="none" stroke="${c}" stroke-width="26" stroke-dasharray="${Math.PI * r * p / 100} ${Math.PI * r}"/>`).join('')}</svg></div>`;
+  }
+  if (S.skin === 'rocket') {
+    const y = 470 - 440 * p / 100;
+    return `<div class="card flat" style="padding:0"><svg viewBox="0 0 374 500" width="100%" role="img" aria-label="Rocket meter ${p}%"><g fill="#FFF"><circle cx="300" cy="40" r="18"/><circle cx="320" cy="30" r="14"/><circle cx="282" cy="32" r="12"/><circle cx="60" cy="300" r="16"/><circle cx="78" cy="292" r="12"/></g><rect x="170" y="20" width="34" height="460" rx="17" fill="#FFFFFF" stroke="#2B1B5C" stroke-width="4"/><rect x="178" y="${y}" width="18" height="${472 - y}" rx="9" fill="#FF4F8B"/><g font-size="15" font-weight="700" fill="#2B1B5C" font-family="Fredoka">${[100, 75, 50, 25].map(q => `<text x="216" y="${470 - 440 * q / 100 + 5}">${money(g * q / 100)}</text><rect x="204" y="${470 - 440 * q / 100}" width="8" height="3"/>`).join('')}</g><g transform="translate(130 ${Math.max(60, y + 10)}) rotate(-15)"><path d="M0 -46 C16 -32 18 -6 15 20 L-15 20 C-18 -6 -16 -32 0 -46Z" fill="#7C5CFF" stroke="#2B1B5C" stroke-width="4"/><circle cx="0" cy="-14" r="8" fill="#9FE7FF" stroke="#2B1B5C" stroke-width="3"/><path d="M-15 6 L-28 26 L-15 20Z M15 6 L28 26 L15 20Z" fill="#FF4F8B" stroke="#2B1B5C" stroke-width="3" stroke-linejoin="round"/><path d="M-8 22 L0 46 L8 22Z" fill="#FFB020"/></g></svg></div>`;
+  }
+  if (S.skin === 'terminal') {
+    const days = {}; inM(mon()).forEach(s => { days[s.date] = (days[s.date] || 0) + s.amt; }); let acc = 0; const pts = []; const nd = new Date(+mon().slice(0, 4), +mon().slice(5, 7), 0).getDate();
+    const lastD = mon() === curM() ? +today().slice(8) : nd; for (let i = 1; i <= lastD; i++) { acc += days[mon() + '-' + String(i).padStart(2, '0')] || 0; pts.push([(i - 1) / (nd - 1) * 334, 130 - Math.min(1, acc / Math.max(g, 1)) * 120]); }
+    const hashes = Math.round(p / 100 * 24);
+    return `<div class="card"><div style="font-size:13px;color:#4FC27A">$ goal --month ${mon()}</div><div style="margin:8px 0;letter-spacing:1px">[${'#'.repeat(hashes)}${'.'.repeat(24 - hashes)}]</div><svg viewBox="0 0 334 140" width="100%" role="img" aria-label="Sales line"><g stroke="#16331F"><line x1="0" y1="10" x2="334" y2="10"/><line x1="0" y1="70" x2="334" y2="70"/><line x1="0" y1="130" x2="334" y2="130"/></g><polyline points="${pts.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#7CFFA4" stroke-width="3"/></svg></div>`;
+  }
+  return '';
+}
+APP.views = {
+  home() {
+    const m = mon(); const g = goalOf(m); const tot = totalOf(m); const p = pct(tot, g); const ord = ordersOf(m); const lm = totalOf(prevM(m));
+    const diff = lm ? Math.round((tot - lm) / lm * 100) : null; const recent = inM(m).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    const big = S.skin === 'chrome' || S.skin === 'confetti';
+    return `<div class="row sb"><button class="btn sm ghost" data-act="mprev" aria-label="Previous month">&#8249;</button><div class="h mtitle" style="font-size:22px;white-space:nowrap">${mLabel(m)}</div><button class="btn sm ghost" data-act="mnext" aria-label="Next month"${m >= curM() ? ' disabled' : ''}>&#8250;</button></div>
+    ${S.skin === 'terminal' ? '' : meter(p, tot, g)}
+    <div class="card${big ? ' flat' : ''}"><div class="lbl">${S.skin === 'terminal' ? 'SALES MTD' : 'Sales this month'}</div><div class="num${big ? ' big' : ''}" style="margin:6px 0 10px">${money(tot)}</div>${bar(p)}<p class="sub" style="margin:8px 0 0">${p}% of ${money(g)} · ${tot >= g ? 'GOAL HIT!' : money(g - tot) + ' to go'}</p></div>
+    ${S.skin === 'terminal' ? meter(p, tot, g) : ''}
+    <div class="row" style="gap:8px">${MILESTONES.map(q => `<div class="pill${p >= q ? '' : ' ghost'}" style="flex:1;justify-content:center;${p >= q ? '' : 'opacity:.55'}">${money(Math.round(g * q / 100))}</div>`).join('')}</div>
+    <div class="stats"><div class="card stat"><div class="v">${ord}</div><div class="k">orders</div></div><div class="card stat"><div class="v">${ord ? money(Math.round(tot / ord)) : '-'}</div><div class="k">per order</div></div><div class="card stat"><div class="v">${MILESTONES.filter(q => p >= q).length}/4</div><div class="k">milestones</div></div><div class="card stat"><div class="v">${diff == null ? '-' : (diff >= 0 ? '+' : '') + diff + '%'}</div><div class="k">vs last month</div></div></div>
+    <button class="btn wide" data-act="add">${IC.plus}${S.skin === 'terminal' ? '> add_sale()' : 'Log a sale'}</button>
+    <div class="card"><div class="row sb"><div class="h2" style="margin:0">Latest</div><button class="btn sm ghost" data-act="goal">Goal ${money(g)}</button></div>${recent.length ? `<div class="list">${recent.map(s => `<div class="item"><div class="t"><b>${money(s.amt)}</b><small>${fmtShort(s.date)}${s.qty > 1 ? ' · ' + s.qty + ' orders' : ''}${s.note ? ' · ' + esc(s.note) : ''}</small></div><button class="iconbtn" data-act="edit" data-id="${s.id}" aria-label="Edit sale">${IC.edit}</button></div>`).join('')}</div>` : '<p class="sub">No sales logged this month yet.</p>'}</div>`;
+  },
+  hist() {
+    const ms = [...new Set(S.sales.map(s => s.date.slice(0, 7)).concat([curM()]))].sort().reverse();
+    return ms.map(m => { const t = totalOf(m), g = goalOf(m), p = pct(t, g); return `<div class="card"><div class="row sb"><div><div class="h2" style="margin:0">${mLabel(m)}</div><div class="sub">${money(t)} of ${money(g)} · ${ordersOf(m)} orders</div></div>${p >= 100 ? `<span class="pill">${IC.trophy}Goal hit</span>` : `<b>${p}%</b>`}</div><div style="margin:10px 0">${bar(p, 'sm')}</div><button class="btn sm ghost" data-act="open" data-m="${m}">Open month</button></div>`; }).join('');
+  },
+  wins() {
+    const ms = [...new Set(S.sales.map(s => s.date.slice(0, 7)))].sort(); const hit = ms.filter(m => totalOf(m) >= goalOf(m));
+    const byDay = {}; S.sales.forEach(s => { byDay[s.date] = (byDay[s.date] || 0) + s.amt; }); const bestDay = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
+    const bestM = ms.slice().sort((a, b) => totalOf(b) - totalOf(a))[0]; const all = S.sales.reduce((a, s) => a + s.amt, 0);
+    return `<div class="card acc"><div class="lbl">All-time sales</div><div class="num" style="margin-top:6px">${money(all)}</div><div class="sub" style="margin-top:6px">${S.sales.reduce((a, s) => a + (s.qty || 1), 0)} orders logged</div></div>
+    <div class="stats"><div class="card stat"><div class="v">${hit.length}</div><div class="k">months goal hit</div></div><div class="card stat"><div class="v">${bestDay ? money(bestDay[1]) : '-'}</div><div class="k">best day${bestDay ? ' · ' + fmtShort(bestDay[0]) : ''}</div></div><div class="card stat"><div class="v">${bestM ? money(totalOf(bestM)) : '-'}</div><div class="k">best month${bestM ? ' · ' + mLabel(bestM) : ''}</div></div><div class="card stat"><div class="v">${S.sales.length ? money(Math.round(all / S.sales.reduce((a, s) => a + (s.qty || 1), 0))) : '-'}</div><div class="k">average order</div></div></div>
+    <div class="card"><div class="h2">Badges</div><div class="row wrap">${[[1000, 'First $1k month'], [5000, '$5k month'], [10000, '$10k month'], [25000, '$25k month']].map(([v, l]) => { const got = ms.some(m => totalOf(m) >= v); return `<span class="pill${got ? '' : ' ghost'}" style="${got ? '' : 'opacity:.45'}">${IC.star.replace('<svg', '<svg width="14" height="14"')}${S.cur !== '$' ? l.replace('$', S.cur) : l}</span>`; }).join('')}</div></div>`;
+  }
+};
+function saleForm(s) {
+  form({ title: s ? 'Edit sale' : 'Log a sale', submit: s ? 'Save' : 'Add it', fields: [{ k: 'amt', label: 'Amount', type: 'number', value: s ? s.amt : '', req: true }, { k: 'qty', label: 'Number of orders', type: 'number', value: s ? s.qty : 1, hint: 'Logging a whole day at once? Put the order count here.' }, { k: 'date', label: 'Date', type: 'date', value: s ? s.date : (mon() === curM() ? today() : mon() + '-01') }, { k: 'note', label: 'Note', value: s ? s.note : '', ph: 'Product, platform...' }],
+    onSave: v => {
+      if (s) { s.amt = num(v.amt); s.qty = Math.max(1, Math.round(num(v.qty)) || 1); s.date = v.date || s.date; s.note = v.note; return; }
+      const d = v.date || today(); const m = d.slice(0, 7); const b = pct(totalOf(m), goalOf(m));
+      S.sales.push({ id: uid(), amt: num(v.amt), qty: Math.max(1, Math.round(num(v.qty)) || 1), date: d, note: v.note }); S.month = m;
+      setTimeout(() => { const a = pct(totalOf(m), goalOf(m)); const q = milestoneCross(b, a); if (q) celebrate(q === 100 ? 'GOAL HIT! You legend!' : MSG[q]); else { confetti(.4); toast('+' + money(num(v.amt)) + ' cha-ching!'); } }, 60);
+    }, onDelete: s ? () => { S.sales = S.sales.filter(x => x !== s); } : null });
+}
+APP.act = {
+  add: () => saleForm(), edit: d => saleForm(S.sales.find(x => x.id === d.id)),
+  mprev: () => { S.month = prevM(mon()); save(); render(); },
+  mnext: () => { const x = new Date(mon() + '-15T12:00:00'); x.setMonth(x.getMonth() + 1); const n = ymd(x).slice(0, 7); if (n <= curM()) { S.month = n; save(); render(); } },
+  open: d => { S.month = d.m; save(); TAB = 'home'; render(); },
+  goal: () => { const m = mon(); form({ title: 'Goal for ' + mLabel(m), fields: [{ k: 'g', label: 'This month', type: 'number', value: goalOf(m), req: true }, { k: 'd', label: 'Default for new months', type: 'number', value: S.defGoal }], onSave: v => { S.goals[m] = num(v.g); S.defGoal = num(v.d) || S.defGoal; } }); }
+};
+APP.init = () => { if (S.month && S.month > curM()) S.month = null; };
+
+document.getElementById('appcss').textContent = APP.css || '';
+start();
+</script>
+</body>
+</html>
