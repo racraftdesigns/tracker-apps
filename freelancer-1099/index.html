@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freelancer Income & Tax Tracker</title>
+<meta name="description" content="Income, Schedule C expenses, quarterly tax estimates, mileage and a 1099 check for freelancers.">
+<meta name="theme-color" content="#326440">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="1099 Tracker">
+<style>:root{--p:#3D7A4F;--pd:#326440;--pt:#DCEFE1}
+:root{
+  --cream:#FAF6EF; --paper:#FFFDF9; --ink:#2F3437; --muted:#767B7C; --line:#E8DFD2;
+  --sage-d:#5E7A5A; --sage-l:#E7EEE3; --red:#B5482F;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+a{color:var(--pd)}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 20px 10px;max-width:1100px;margin:0 auto}
+.top svg{flex:none}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pd)}
+.top h1{font-size:22px;line-height:1.1}
+nav{position:sticky;top:0;z-index:5;background:rgba(250,246,239,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:0 auto;padding:8px 16px;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+nav a.on{background:var(--pd);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 20px 60px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
+.bar h2{font-size:24px;margin-right:auto}
+.btn{appearance:none;border:0;background:var(--p);color:#fff;font:600 14px var(--sans);padding:9px 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--pd)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--paper)}
+.btn.sage{background:var(--sage-d)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.danger{background:transparent;color:var(--red);border:1px solid #E9C7BC}
+.ic{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:15px;padding:4px 7px;border-radius:7px}
+.ic:hover{background:var(--pt);color:var(--ink)}
+select,input,textarea{font:15px var(--sans);color:var(--ink);background:#FFF8E8;border:1px solid #E9DCC3;border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--p);outline-offset:0;border-color:var(--p)}
+.bar select,.bar input{width:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px}
+.card h3{font-size:18px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 14px}
+.stat{border-radius:16px;padding:14px 16px;border:1px solid var(--line);background:var(--paper)}
+.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font:26px/1.2 var(--serif);margin-top:4px}
+.stat .s{font-size:12px;color:var(--muted)}
+.stat.t1{background:var(--pt)} .stat.t2{background:var(--sage-l)} .stat.t3{background:#FBF0D9}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+table.list{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.list th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:#F4EEE4;padding:9px 12px}
+table.list td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:middle}
+table.list td.r,table.list th.r{text-align:right}
+td.actions{white-space:nowrap;text-align:right}
+.sub{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#EFE9DF;color:var(--ink);white-space:nowrap}
+.tag.ok{background:var(--sage-l);color:var(--sage-d)}
+.tag.due{background:#F7DCD3;color:var(--red)}
+.tag.warn{background:#FBEBCB;color:#8A6216}
+.tag.sch{background:#E3ECF3;color:#3E6584}
+.tag.muted{background:#EFEDEA;color:var(--muted)}
+.tag.p{background:var(--pt);color:var(--pd)}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.mini li:first-child{border-top:0}
+.mini li .grow{flex:1;min-width:0}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.empty b{display:block;font:20px var(--serif);color:var(--ink);margin-bottom:6px}
+.welcome{background:linear-gradient(135deg,var(--pt),var(--sage-l));border:0}
+.welcome ol{margin:8px 0 12px;padding-left:20px}
+.note{background:#FBF0D9;border:1px solid #F0DDB3;border-radius:12px;padding:10px 14px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note .grow{flex:1;min-width:200px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px var(--sans);fill:var(--muted)}
+.chart .bi{fill:var(--p)} .chart .be{fill:#A9B4AE}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.total-line{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 18px;font-size:14px;color:var(--muted);margin:8px 4px 0}
+.total-line b{color:var(--ink)}
+dialog{border:0;border-radius:18px;padding:0;width:min(580px,94vw);max-height:90vh;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(47,52,55,.25)}
+dialog::backdrop{background:rgba(47,52,55,.35)}
+dialog form{display:flex;flex-direction:column;max-height:90vh}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+.mhead h2{font-size:22px}
+.mbody{padding:6px 20px 10px;overflow:auto}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.fld small{font-size:11px;color:var(--muted)}
+.fld.wide{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:inline-flex;align-items:center;gap:6px;background:#FFF8E8;border:1px solid #E9DCC3;border-radius:999px;padding:5px 12px;color:var(--ink);font-size:14px;cursor:pointer}
+.chk input{width:auto;margin:0}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:30px}
+.set h3{margin-top:6px}
+.set .grid{margin-bottom:14px}
+.calc{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+.bigprice{font:44px/1.1 var(--serif);color:var(--pd);margin:6px 0}
+.kvlist{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:14px}
+.kvlist span{color:var(--muted)}
+.lines-ed{width:100%;border-collapse:collapse;font-size:14px}
+.lines-ed td{padding:3px 3px}
+.lines-ed input,.lines-ed select{padding:6px 8px;font-size:14px}
+/* invoice */
+.inv-controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:0 0 10px}
+@media(max-width:760px){.inv-controls{grid-template-columns:1fr 1fr}}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;max-width:780px;margin:0 auto;padding:44px 48px;box-shadow:0 8px 30px rgba(47,52,55,.07)}
+.sh-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:2px solid var(--p);padding-bottom:18px}
+.sh-biz{font:22px var(--serif)}
+.sh-c{font-size:13px;color:var(--muted);margin-top:4px}
+.sh-title{font:italic 40px/1 var(--serif);color:var(--p);text-align:right}
+.sh-meta{display:flex;justify-content:space-between;gap:20px;margin:22px 0;font-size:14px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--pd);margin-bottom:4px}
+.kv{display:grid;grid-template-columns:auto auto;gap:3px 16px;text-align:right;align-content:start}
+.kv span{color:var(--muted)}
+.sh-t{width:100%;border-collapse:collapse;font-size:14px}
+.sh-t th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px;font-weight:600}
+.sh-t td{padding:9px 6px;border-bottom:1px solid #F1ECE4;vertical-align:top}
+.sh-t .r{text-align:right}
+.sh-sum{margin:14px 0 0 auto;width:min(320px,100%);font-size:14px}
+.sh-sum div{display:flex;justify-content:space-between;padding:4px 6px;color:var(--muted)}
+.sh-sum div b{color:var(--ink);font-weight:600}
+.sh-sum .tot{border-top:2px solid var(--ink);margin-top:6px;padding-top:10px;color:var(--ink)}
+.sh-sum .tot b{font:26px var(--serif)}
+.sh-note{font-size:13px;color:var(--muted);text-align:right;margin:6px 0 0}
+.sh-box{margin-top:22px;background:var(--cream);border-radius:10px;padding:12px 16px;font-size:14px}
+.sh-foot{margin-top:26px;font:italic 16px var(--serif);color:var(--pd)}
+.sh-sign{margin-top:40px;display:flex;gap:30px;font-size:13px;color:var(--muted)}
+.sh-sign div{flex:1;border-top:1px solid var(--ink);padding-top:6px}
+.sh-empty{padding:30px 0;text-align:center;color:var(--muted)}
+@media(max-width:600px){.sheet{padding:24px 18px}.sh-title{font-size:30px}.sh-meta{flex-direction:column}.kv{text-align:left}}
+@media(max-width:700px){
+  main{padding:14px 14px 60px}
+  .bar h2{font-size:21px}
+  table.list,table.list tbody{display:block;border:0;background:transparent}
+  table.list thead{display:none}
+  table.list tr{display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;padding:8px 14px}
+  table.list td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0;text-align:right}
+  table.list td::before{content:attr(data-label);color:var(--muted);font-size:12px;text-align:left}
+  table.list td.first{font-weight:600;text-align:left;display:block}
+  table.list td.first::before{content:none}
+  table.list td.actions{justify-content:flex-end;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px;white-space:normal}
+  table.list td.actions::before{content:none}
+  table.list td:empty{display:none}
+  .chart text{font-size:20px}
+}
+@media print{
+  body{background:#fff}
+  .top,nav,.no-print,#toast,.foot{display:none!important}
+  main{padding:0;max-width:none}
+  .sheet{border:0;box-shadow:none;margin:0;max-width:none;padding:0}
+  @page{margin:16mm}
+}
+</style>
+</head>
+<body>
+<header class="top"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#326440"/><g transform="translate(0.0 0.0) scale(1.0)"><g><path d="M11 7h18v26l-3-2-3 2-3-2-3 2-3-2-3 2z" fill="#FAF6EF"/><g stroke="#00000045" stroke-width="2.2" stroke-linecap="round"><path d="M16 23 24 15"/></g><circle cx="16.5" cy="15.5" r="1.8" fill="#00000045"/><circle cx="23.5" cy="22.5" r="1.8" fill="#00000045"/></g></g></svg><div><div class="eyebrow">For US freelancers & 1099 contractors</div><h1>Freelancer Income & Tax Tracker</h1></div></header>
+<nav><div class="in" id="nav"></div></nav>
+<main id="view"></main>
+<dialog id="modal"><form id="modal-form" novalidate></form></dialog>
+<input type="file" id="restore-file" accept=".json,application/json" hidden>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ===== Tracker app engine. Each app defines APP before this file runs. ===== */
+const APP = {};
+const keyName = () => 'trk.' + APP.id + '.v1';
+let storageOk = true;
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
+const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const today = () => ymd(new Date());
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return ymd(x); };
+const monthStart = d => d.slice(0, 7) + '-01';
+const monthEnd = d => { const x = new Date(d.slice(0, 7) + '-01T00:00:00'); x.setMonth(x.getMonth() + 1); x.setDate(0); return ymd(x); };
+const weekStart = (d, startDay = 0) => { const x = new Date(d + 'T00:00:00'); const diff = (x.getDay() - startDay + 7) % 7; x.setDate(x.getDate() - diff); return ymd(x); };
+const timeToMin = t => { if (!t) return null; const [h, m] = String(t).split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+
+/* ---------- data ---------- */
+const CORE_SETTINGS = { name: '', business: '', email: '', phone: '', address: '', currency: '$', taxPct: 25, prefix: 'INV-', nextInvoice: 1,
+  termsDays: 7, methods: 'Venmo, Zelle, PayPal, Cash, Check, Card', payInfo: '', thanks: 'Thank you!', lastBackup: '' };
+function blankSettings() {
+  const s = Object.assign({}, CORE_SETTINGS);
+  (APP.settings || []).forEach(sec => sec.fields.forEach(f => { if (f.d !== undefined) s[f.k] = f.d; }));
+  return Object.assign(s, APP.settingsDefaults || {});
+}
+function blank() { const d = { settings: blankSettings() }; Object.keys(APP.collections).forEach(k => d[k] = []); return d; }
+let S = null;
+function adopt(d) {
+  const b = blank(); const out = Object.assign(b, d || {});
+  out.settings = Object.assign(blankSettings(), (d && d.settings) || {});
+  Object.keys(APP.collections).forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  return out;
+}
+function load() { try { const raw = localStorage.getItem(keyName()); if (raw) S = adopt(JSON.parse(raw)); } catch (e) { storageOk = false; } }
+function save() { try { localStorage.setItem(keyName(), JSON.stringify(S)); } catch (e) { storageOk = false; toast('Could not save on this device. Please download a backup.'); } }
+if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const money = n => { n = Number(n) || 0; return (n < -0.004 ? '−' : '') + esc(S.settings.currency) + nf.format(Math.abs(n)); };
+const fdate = d => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return isNaN(x) ? esc(d) : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const fdateShort = d => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return isNaN(x) ? esc(d) : x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+const ftime = t => { const m = timeToMin(t); if (m == null) return ''; const h = Math.floor(m / 60), mm = m % 60; return ((h + 11) % 12 + 1) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
+const sum = (arr, f) => arr.reduce((a, x) => a + (Number(typeof f === 'function' ? f(x) : x[f]) || 0), 0);
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const byId = (c, id) => S[c].find(r => r.id === id);
+const methods = () => String(S.settings.methods).split(',').map(s => s.trim()).filter(Boolean);
+const plural = (n, w, p) => n + ' ' + (n === 1 ? w : (p || w + 's'));
+function label(c, r) { const col = APP.collections[c]; if (!r) return '(deleted)'; return col.label ? col.label(r) : (r.name || col.singular + ' · ' + fdate(r.date)); }
+const nameOf = (c, id) => label(c, byId(c, id));
+function isInactive(c, r) { const col = APP.collections[c]; if (col.inactive) return col.inactive(r) ? 1 : 0; return r.status && r.status !== 'Active' && col.fields.some(f => f.k === 'status' && (f.o || []).includes('Active')) ? 1 : 0; }
+function refOpts(c, filt) {
+  let rows = S[c].slice(); if (filt) rows = rows.filter(filt);
+  rows.sort((a, b) => (isInactive(c, a) - isInactive(c, b)) || (APP.collections[c].refSort ? APP.collections[c].refSort(a, b) : String(label(c, a)).localeCompare(label(c, b))));
+  return rows.map(r => [r.id, label(c, r) + (isInactive(c, r) && r.status ? ' (' + String(r.status).toLowerCase() + ')' : '')]);
+}
+/* menus written in Settings as lines "Name = price | extra | extra" */
+function menu(key) {
+  return String(S.settings[key] || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const [left, ...rest] = l.split('|'); const m = left.match(/^(.*?)\s*=\s*\$?\s*([\d.,]+)\s*$/);
+    return { name: (m ? m[1] : left).trim(), price: m ? parseFloat(m[2].replace(/,/g, '')) || 0 : 0, x: rest.map(s => s.trim()) };
+  });
+}
+const menuItem = (key, name) => menu(key).find(m => m.name === name);
+const menuPrice = (key, name) => (menuItem(key, name) || {}).price || 0;
+const menuNames = key => menu(key).map(m => m.name);
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+/* ---------- UI state ---------- */
+const U = { year: new Date().getFullYear() };
+
+/* ---------- modal & forms ---------- */
+function closeModal() { const d = $('#modal'); if (d.close) d.close(); else d.removeAttribute('open'); }
+function openForm(title, body, onSave, saveLabel = 'Save', opts = {}) {
+  const dlg = $('#modal'), f = $('#modal-form');
+  f.innerHTML = `<div class="mhead"><h2>${esc(title)}</h2><button type="button" class="ic" data-close aria-label="Close">✕</button></div>
+    <div class="mbody">${body}</div>
+    <div class="mfoot">${opts.noCancel ? '' : '<button type="button" class="btn ghost" data-close>Cancel</button>'}<button type="submit" class="btn">${saveLabel}</button></div>`;
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const bad = [...f.querySelectorAll('[required]')].find(i => !String(i.value).trim());
+    if (bad) { bad.focus(); toast('Please fill in the required field.'); return; }
+    const data = Object.fromEntries(new FormData(f));
+    if (onSave(data, f) !== false) { closeModal(); save(); render(); }
+  };
+  f.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+  return f;
+}
+function ask(msg, okLabel, fn) { openForm('Are you sure?', `<p>${esc(msg)}</p>`, () => { fn(); }, okLabel); }
+function info(title, html) { openForm(title, html, () => true, 'Got it', { noCancel: true }); }
+
+function selOpts(f, vals) {
+  let o = f.t === 'ref' ? refOpts(f.c, f.filter ? (r => f.filter(r, vals || {})) : null) : (typeof f.o === 'function' ? f.o(vals || {}) : f.o) || [];
+  return o.map(x => Array.isArray(x) ? x : [x, x]);
+}
+function fieldHtml(f, v, vals) {
+  const lab = esc(f.l) + (f.req ? ' *' : '') + (f.t === 'money' ? ' (' + esc(S.settings.currency) + ')' : '');
+  const req = f.req ? ' required' : '';
+  const wide = f.wide || f.t === 'area' || f.t === 'checks' ? ' wide' : '';
+  let inp;
+  switch (f.t) {
+    case 'area': inp = `<textarea name="${f.k}" rows="${f.rows || 2}" placeholder="${esc(f.ph || '')}"${req}>${esc(v)}</textarea>`; break;
+    case 'sel': case 'ref': {
+      const opts = selOpts(f, vals);
+      if (v !== '' && v != null && !opts.some(o => String(o[0]) === String(v))) opts.push([v, f.t === 'ref' ? '(deleted)' : v]);
+      inp = `<select name="${f.k}"${req}>${f.blank !== undefined ? `<option value="">${esc(f.blank)}</option>` : ''}${opts.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v) ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`; break;
+    }
+    case 'num': case 'money': inp = `<input type="number" inputmode="decimal" step="${f.step || 'any'}" name="${f.k}" value="${esc(v)}"${f.min != null ? ` min="${f.min}"` : ''}${req}>`; break;
+    case 'date': inp = `<input type="date" name="${f.k}" value="${esc(v)}"${req}>`; break;
+    case 'time': inp = `<input type="time" name="${f.k}" value="${esc(v)}"${req}>`; break;
+    case 'checks': {
+      const opts = selOpts(f, vals); const on = Array.isArray(v) ? v : [];
+      inp = `<div class="checks">${opts.map(([a, b]) => `<label class="chk"><input type="checkbox" name="${f.k}" value="${esc(a)}"${on.includes(a) ? ' checked' : ''}> ${esc(b)}</label>`).join('') || '<span class="sub">Nothing to choose yet.</span>'}</div>`; break;
+    }
+    default: {
+      const list = f.list ? f.list() : null;
+      inp = `<input name="${f.k}" value="${esc(v)}"${f.type ? ` type="${f.type}"` : ''}${list ? ` list="dl-${f.k}"` : ''} placeholder="${esc(f.ph || '')}"${req}>` +
+        (list ? `<datalist id="dl-${f.k}">${list.map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : '');
+    }
+  }
+  return `<label class="fld${wide}"><span>${lab}</span>${inp}${f.help ? `<small>${esc(f.help)}</small>` : ''}</label>`;
+}
+function readField(f, d, form) {
+  if (f.t === 'checks') return [...form.querySelectorAll(`input[name="${f.k}"]:checked`)].map(i => i.value);
+  let v = d[f.k]; if (v === undefined) v = '';
+  if (f.t === 'num' || f.t === 'money') return v === '' ? (f.blankOk ? '' : 0) : +v;
+  return typeof v === 'string' && f.t !== 'area' ? v.trim() : v;
+}
+function colForm(c, row, preset) {
+  const col = APP.collections[c]; const isNew = !row; row = row || {};
+  for (const n of (col.needs || [])) if (!S[n].length) { toast('Add ' + APP.collections[n].singular.toLowerCase() + ' first'); location.hash = n; return; }
+  const fields = col.fields.filter(f => !(f.onlyNew && !isNew) && !(f.onlyEdit && isNew));
+  const vals = {};
+  fields.forEach(f => {
+    let v = row[f.k];
+    if (v === undefined) {
+      v = preset && preset[f.k] !== undefined ? preset[f.k] : (typeof f.d === 'function' ? f.d(vals) : f.d);
+      if (v === undefined) v = f.t === 'date' ? today() : (f.t === 'ref' || f.t === 'sel') && f.blank === undefined ? (selOpts(f, vals)[0] || [''])[0] : (f.t === 'checks' ? [] : '');
+    }
+    vals[f.k] = v;
+  });
+  const body = `<div class="grid">${fields.map(f => fieldHtml(f, vals[f.k], vals)).join('')}</div>${col.hint ? `<p class="hint">${col.hint}</p>` : ''}<p class="hint" id="live"></p>`;
+  const form = openForm((isNew ? 'New ' : 'Edit ') + col.singular.toLowerCase(), body, (d, fm) => {
+    const o = {}; fields.forEach(f => o[f.k] = readField(f, d, fm));
+    if (col.validate) { const m = col.validate(o, isNew, row); if (m) { toast(m); return false; } }
+    const clean = Object.assign({}, o); fields.filter(f => f.virtual).forEach(f => delete clean[f.k]);
+    if (col.save) { if (col.save(clean, o, row, isNew) === false) return false; }
+    else if (isNew) S[c].push(Object.assign({ id: uid(), created: Date.now() }, clean));
+    else Object.assign(row, clean);
+    if (isNew && col.afterAdd) col.afterAdd(clean, o);
+    toast(col.singular + ' saved');
+  });
+  const auto = fields.filter(f => f.auto); const touched = new Set();
+  const cur = () => { const d = Object.fromEntries(new FormData(form)); const o = {}; fields.forEach(f => o[f.k] = readField(f, d, form)); return o; };
+  const recalc = initial => {
+    auto.forEach(f => {
+      if (touched.has(f.k) || (initial && !isNew)) return;
+      const v = f.auto(cur()); const el = form.elements[f.k];
+      if (v !== undefined && v !== null && el) el.value = typeof v === 'number' ? round2(v) : v;
+    });
+    if (col.live) form.querySelector('#live').innerHTML = col.live(cur()) || '';
+  };
+  auto.forEach(f => { const el = form.elements[f.k]; if (el && el.addEventListener) el.addEventListener('input', () => touched.add(f.k)); });
+  const onDep = e => { if (e.target.name && !auto.some(f => f.k === e.target.name)) recalc(false); };
+  form.addEventListener('change', onDep); form.addEventListener('input', e => { if (e.target.type === 'number' || e.target.type === 'time') onDep(e); });
+  recalc(true);
+  return form;
+}
+function cascadeIds(c, ids, acc) {
+  Object.entries(APP.collections).forEach(([k, cc]) => cc.fields.forEach(f => {
+    if (f.t === 'ref' && f.c === c && !f.noCascade) {
+      const hit = S[k].filter(r => ids.includes(r[f.k])).map(r => r.id).filter(id => !(acc[k] || []).includes(id));
+      if (hit.length) { acc[k] = (acc[k] || []).concat(hit); cascadeIds(k, hit, acc); }
+    }
+  }));
+  return acc;
+}
+function delRow(c, id) {
+  const col = APP.collections[c], row = byId(c, id); if (!row) return;
+  const acc = cascadeIds(c, [id], {});
+  const extra = Object.entries(acc).map(([k, ids]) => ids.length + ' ' + APP.collections[k].title.toLowerCase()).join(', ');
+  ask(`Delete ${col.singular.toLowerCase()} “${label(c, row)}”${extra ? ' and their ' + extra : ''}? This cannot be undone.`, 'Delete', () => {
+    S[c] = S[c].filter(r => r.id !== id);
+    Object.entries(acc).forEach(([k, ids]) => S[k] = S[k].filter(r => !ids.includes(r.id)));
+    toast('Deleted');
+  });
+}
+
+/* ---------- actions ---------- */
+const A = {};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const f = A[b.dataset.act]; if (f) { e.preventDefault(); f(b.dataset.id, b); }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-ui]'); if (!el) return;
+  U[el.dataset.ui] = el.value; render();
+});
+A.add = (id, el) => colForm(el.dataset.c, null, el.dataset.preset ? JSON.parse(el.dataset.preset) : null);
+A.edit = (id, el) => colForm(el.dataset.c, byId(el.dataset.c, id));
+A.del = (id, el) => delRow(el.dataset.c, id);
+A.set = (id, el) => { U[el.dataset.k] = el.dataset.v; render(); };
+A.invoiceFor = id => { U.invC = id; U.invNo = ''; const t = APP.invoiceTab || 'invoice'; if (location.hash === '#' + t) render(); else location.hash = t; };
+A.printDoc = () => {
+  window.print();
+  const st = S.settings, def = st.prefix + String(st.nextInvoice).padStart(4, '0');
+  if (APP.numbered !== false && (!U.invNo || U.invNo === def)) { st.nextInvoice = (+st.nextInvoice || 0) + 1; save(); }
+  U.invNo = ''; setTimeout(render, 400);
+};
+const addBtn = (c, txt, preset) => `<button class="btn" data-act="add" data-c="${c}"${preset ? ` data-preset='${esc(JSON.stringify(preset))}'` : ''}>${txt || '＋ Add ' + APP.collections[c].singular.toLowerCase()}</button>`;
+const rowBtns = (c, r) => `<button class="ic" title="Edit" data-act="edit" data-c="${c}" data-id="${r.id}">✎</button><button class="ic" title="Delete" data-act="del" data-c="${c}" data-id="${r.id}">🗑</button>`;
+
+/* ---------- generic list view ---------- */
+function yearsOf(arrs) { const ys = new Set([String(new Date().getFullYear())]); arrs.forEach(a => a.forEach(r => r.date && ys.add(r.date.slice(0, 4)))); return [...ys].sort().reverse(); }
+function listView(c) {
+  const col = APP.collections[c];
+  let rows = S[c].slice();
+  const kR = 'f_' + c + '_r', kP = 'f_' + c + '_p';
+  let h = `<div class="bar"><h2>${esc(col.title)}</h2>`;
+  const fb = col.filterBy || (() => { const f = col.fields.find(x => x.t === 'ref'); return f ? { c: f.c, fn: (r, id) => r[f.k] === id } : null; })();
+  if (fb && col.filter !== false) {
+    h += `<select data-ui="${kR}"><option value="">All ${esc(APP.collections[fb.c].title.toLowerCase())}</option>${refOpts(fb.c).map(([a, b]) => `<option value="${a}"${U[kR] === a ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+    if (U[kR]) rows = rows.filter(r => fb.fn(r, U[kR]));
+  }
+  if (col.period === 'month') {
+    if (U[kP] === undefined) U[kP] = today().slice(0, 7);
+    h += `<input type="month" data-ui="${kP}" value="${esc(U[kP] || '')}" aria-label="Month">`;
+    if (U[kP]) rows = rows.filter(r => (r.date || '').startsWith(U[kP]));
+  } else if (col.period === 'year') {
+    if (U[kP] === undefined) U[kP] = String(new Date().getFullYear());
+    h += `<select data-ui="${kP}"><option value="">All years</option>${yearsOf([S[c]]).map(y => `<option${y === U[kP] ? ' selected' : ''}>${y}</option>`).join('')}</select>`;
+    if (U[kP]) rows = rows.filter(r => (r.date || '').startsWith(U[kP]));
+  }
+  if (col.statusFilter) {
+    const kS = 'f_' + c + '_s';
+    h += `<select data-ui="${kS}"><option value="">Any status</option>${col.statusFilter.map(s => `<option${U[kS] === s ? ' selected' : ''}>${s}</option>`).join('')}</select>`;
+    if (U[kS]) rows = rows.filter(r => (col.statusOf ? col.statusOf(r) : r.status) === U[kS]);
+  }
+  h += (col.addHtml ? col.addHtml() : addBtn(c)) + `</div>`;
+  if (col.top) h += col.top(rows);
+  if (!rows.length) {
+    const any = S[c].length;
+    return h + `<div class="card empty"><b>${any ? 'Nothing matches' : esc(col.emptyTitle || 'No ' + col.title.toLowerCase() + ' yet')}</b>${any ? 'Try another filter.' : esc(col.empty || '')}<div style="margin-top:14px">${col.addHtml ? col.addHtml() : addBtn(c)}</div></div>`;
+  }
+  rows.sort(col.sort || ((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0) || String(label(c, a)).localeCompare(label(c, b))));
+  h += `<table class="list"><thead><tr>${col.cols.map(x => `<th${x.r ? ' class="r"' : ''}>${esc(x.l)}</th>`).join('')}<th></th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    h += '<tr>' + col.cols.map((x, i) => { const v = x.f(r); return `<td class="${i === 0 ? 'first' : ''}${x.r ? ' r' : ''}"${i ? ` data-label="${esc(x.l)}"` : ''}>${i === 0 || v === '' ? v : '<div>' + v + '</div>'}</td>`; }).join('') +
+      `<td class="actions">${col.acts ? col.acts(r) : ''}${rowBtns(c, r)}</td></tr>`;
+  });
+  h += '</tbody></table>';
+  if (col.totals) h += `<div class="total-line">${col.totals(rows)}</div>`;
+  if (col.bottom) h += col.bottom(rows);
+  return h;
+}
+
+/* ---------- shared bits ---------- */
+const STATUS_CLS = { Active: 'ok', Completed: 'ok', Attended: 'ok', Delivered: 'ok', Paid: 'ok', Booked: 'sch', Scheduled: 'sch', Sent: 'sch', Inquiry: 'muted', Draft: 'muted', Paused: 'muted', Former: 'muted', Past: 'muted', Finished: 'muted', Cancelled: 'muted', Skipped: 'muted', 'Late cancel': 'warn', 'No-show': 'warn', Shot: 'p', Editing: 'p', Overdue: 'due', Unpaid: 'due' };
+const statusTag = s => s ? `<span class="tag ${STATUS_CLS[s] || ''}">${esc(s)}</span>` : '';
+const balTag = cid => { const b = APP.balance(cid); return b > 0.004 ? `<span class="tag due">Owes ${money(b)}</span>` : b < -0.004 ? `<span class="tag ok">Credit ${money(-b)}</span>` : '<span class="tag muted">Paid up</span>'; };
+A.done = (id, el) => { const c = el.dataset.c, r = byId(c, id); if (r) { r.status = APP.collections[c].doneStatus || 'Completed'; save(); render(); toast('Marked as ' + r.status.toLowerCase()); } };
+const doneBtn = (c, r) => r.status === 'Scheduled' && r.date <= today() ? `<button class="btn sm sage" data-act="done" data-c="${c}" data-id="${r.id}">✓ Done</button> ` : '';
+function upcomingCard(c, fmt, title) {
+  const t = today(); const rows = S[c].filter(r => r.status === 'Scheduled' && r.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
+  return `<div class="card"><h3>${title || 'Coming up'}</h3>${rows.length ? `<ul class="mini">${rows.map(r => `<li><div class="grow"><b>${fdateShort(r.date)}</b><div class="sub">${fmt(r)}</div></div></li>`).join('')}</ul>` : '<p class="sub">Nothing scheduled.</p>'}</div>`;
+}
+function repeatAfterAdd(c, maxN, stepDays) {
+  return (row, o) => { const n = Math.min(maxN, Math.max(0, parseInt(o.repeat, 10) || 0)); const step = typeof stepDays === 'function' ? stepDays(row) : stepDays;
+    for (let i = 1; i <= n; i++) S[c].push(Object.assign({}, row, { id: uid(), created: Date.now() + i, date: addDays(row.date, step * i), status: 'Scheduled' })); };
+}
+const REPEAT = (txt) => ({ k: 'repeat', l: txt || 'Repeat weekly: how many more times?', t: 'num', min: 0, step: '1', d: 0, virtual: 1, onlyNew: 1 });
+const ACTIVE3 = ['Active', 'Paused', 'Former'];
+
+/* ---------- standard collections ---------- */
+function paymentsCol(o) {
+  o = o || {};
+  const cc = o.c || 'clients';
+  return Object.assign({
+    title: 'Payments', singular: 'Payment', needs: [cc], period: 'month',
+    fields: [{ k: 'date', l: 'Date', t: 'date', req: 1 }, { k: 'cid', l: o.who || 'Client', t: 'ref', c: cc, req: 1 },
+      { k: 'amount', l: 'Amount received', t: 'money', req: 1, min: 0, d: v => o.suggest ? o.suggest(v.cid) : '', auto: o.suggest ? v => o.suggest(v.cid) : undefined },
+      { k: 'method', l: 'Method', t: 'sel', o: () => methods().concat(o.extraMethods || []) }, { k: 'notes', l: 'Note', ph: o.notePh || '' }],
+    cols: [{ l: 'Date', f: r => fdate(r.date) + (r.notes ? `<div class="sub">${esc(r.notes)}</div>` : '') }, { l: o.who || 'Client', f: r => esc(nameOf(cc, r.cid)) },
+      { l: 'Method', f: r => esc(r.method || '') }, { l: 'Amount', r: 1, f: r => '<b>' + money(r.amount) + '</b>' }],
+    totals: rows => `<span>Payments: <b>${rows.length}</b></span><span>Total: <b>${money(sum(rows, 'amount'))}</b></span>`,
+    live: v => { if (!v.cid || !APP.balance) return ''; const b = APP.balance(v.cid); return b > 0.004 ? `Balance now: <b>${money(b)}</b> owed` : b < -0.004 ? `Credit now: <b>${money(-b)}</b>` : 'Balance now: paid up'; },
+    empty: 'Record every payment you receive. Balances update by themselves.'
+  }, o.extend || {});
+}
+function expensesCol(cats, o) {
+  o = o || {};
+  return Object.assign({
+    title: 'Expenses', singular: 'Expense', period: 'year', filter: false,
+    fields: [{ k: 'date', l: 'Date', t: 'date', req: 1 }, { k: 'category', l: 'Category', t: 'sel', o: cats },
+      { k: 'desc', l: 'What for', ph: 'e.g. Supplies' }, { k: 'amount', l: 'Amount', t: 'money', req: 1, min: 0 }, { k: 'notes', l: 'Receipt / note' }],
+    cols: [{ l: 'Date', f: r => fdate(r.date) }, { l: 'Category', f: r => esc(r.category) }, { l: 'What for', f: r => esc(r.desc || '') + (r.notes ? `<div class="sub">${esc(r.notes)}</div>` : '') }, { l: 'Amount', r: 1, f: r => money(r.amount) }],
+    totals: rows => `<span>Total: <b>${money(sum(rows, 'amount'))}</b></span>`,
+    bottom: rows => { const by = {}; rows.forEach(x => by[x.category] = (by[x.category] || 0) + (+x.amount || 0)); return `<div class="card" style="margin-top:14px"><h3>By category</h3><ul class="mini">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><div class="grow">${esc(k)}</div><b>${money(v)}</b></li>`).join('')}</ul></div>`; },
+    empty: 'Supplies, software, travel, fees. They lower your profit and your tax set-aside.'
+  }, o);
+}
+const irs = () => +S.settings.irsRate || 0;
+function mileageCol(o) {
+  o = o || {};
+  const extra = o.fields || [];
+  return Object.assign({
+    title: 'Mileage', singular: 'Trip', period: 'year', filter: !!o.filterBy, filterBy: o.filterBy,
+    fields: [{ k: 'date', l: 'Date', t: 'date', req: 1 }, { k: 'purpose', l: 'Purpose / route', ph: 'e.g. Client visits' }, ...extra, { k: 'miles', l: 'Miles', t: 'num', min: 0, req: 1 }],
+    cols: [{ l: 'Date', f: r => fdate(r.date) }, { l: 'Purpose', f: r => esc(r.purpose || '') }, ...(o.cols || []), { l: 'Miles', r: 1, f: r => nf1.format(+r.miles || 0) }, { l: 'Value', r: 1, f: r => money((+r.miles || 0) * irs()) }],
+    totals: rows => `<span>Miles: <b>${nf1.format(sum(rows, 'miles'))}</b></span><span>At ${money(irs())}/mile: <b>${money(sum(rows, 'miles') * irs())}</b></span>`,
+    empty: 'Log business drives. At tax time the miles × IRS rate can be a deduction (ask your tax pro).'
+  }, o.extend || {});
+}
+const SETTINGS_IRS = { k: 'irsRate', l: 'Mileage rate ($ per mile)', t: 'num', d: 0.725, step: '0.001', help: 'IRS standard business rate. 2026: $0.725. Check irs.gov each January.' };
+
+/* ---------- balances (money mode) ---------- */
+function balanceOf(cid) { return round2(sum(APP.charges(cid), 'amount') - sum(APP.paymentsFor(cid), 'amount')); }
+function owingList() { const cc = APP.clientC; return S[cc].map(r => ({ r, b: APP.balance(r.id) })).filter(x => x.b > 0.004).sort((a, b) => b.b - a.b); }
+
+/* ---------- chart ---------- */
+function chart(inc, exp) {
+  const W = 640, H = 210, P = 8, base = H - 22, bw = (W - P * 2) / 12, max = Math.max(1, ...inc, ...exp), sc = v => (base - 10) * (Math.max(0, v) / max);
+  let g = '';
+  for (let i = 0; i < 12; i++) {
+    const x = P + i * bw, hi = sc(inc[i]), he = sc(exp[i]);
+    g += `<rect class="bi" x="${(x + bw * .14).toFixed(1)}" y="${(base - hi).toFixed(1)}" width="${(bw * .34).toFixed(1)}" height="${hi.toFixed(1)}" rx="3"><title>Income ${money(inc[i])}</title></rect>`
+      + `<rect class="be" x="${(x + bw * .52).toFixed(1)}" y="${(base - he).toFixed(1)}" width="${(bw * .34).toFixed(1)}" height="${he.toFixed(1)}" rx="3"><title>Expenses ${money(exp[i])}</title></rect>`
+      + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Income and expenses by month"><line x1="${P}" x2="${W - P}" y1="${base}" y2="${base}" stroke="#E8DFD2"/>${g}</svg>`;
+}
+
+/* ---------- dashboard ---------- */
+function dashCtx() {
+  const ym = today().slice(0, 7), y = +U.year;
+  const inc = (APP.income ? APP.income() : (S.payments || []).map(p => ({ date: p.date, amount: p.amount })));
+  const exp = (APP.expense ? APP.expense() : (S.expenses || []).map(x => ({ date: x.date, amount: x.amount })));
+  const incM = new Array(12).fill(0), expM = new Array(12).fill(0);
+  inc.forEach(p => { if (p.date && p.date.startsWith(String(y))) incM[+p.date.slice(5, 7) - 1] += +p.amount || 0; });
+  exp.forEach(p => { if (p.date && p.date.startsWith(String(y))) expM[+p.date.slice(5, 7) - 1] += +p.amount || 0; });
+  const incY = sum(incM, v => v), expY = sum(expM, v => v), profit = incY - expY;
+  const monthInc = sum(inc.filter(p => (p.date || '').startsWith(ym)), 'amount');
+  const owing = APP.balance ? owingList() : [];
+  const years = new Set([new Date().getFullYear(), y]); [...inc, ...exp].forEach(x => x.date && years.add(+x.date.slice(0, 4)));
+  return { ym, y, incM, expM, incY, expY, profit, monthInc, owing, owed: sum(owing, 'b'), tax: Math.max(0, profit) * (+S.settings.taxPct || 0) / 100, years: [...years].sort(), monthName: new Date().toLocaleDateString('en-US', { month: 'long' }) };
+}
+const card = (k, v, s, cls) => `<div class="stat ${cls || ''}"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+function owingCard(ctx, title) {
+  return `<div class="card"><h3>${title || 'Waiting for payment'}</h3>${ctx.owing.length ? `<ul class="mini">${ctx.owing.slice(0, 8).map(({ r, b }) =>
+    `<li><div class="grow"><b>${esc(label(APP.clientC, r))}</b></div><span class="tag due">${money(b)}</span>${APP.noInvoice ? '' : `<button class="btn sm ghost" data-act="invoiceFor" data-id="${r.id}">${esc(APP.docName || 'Invoice')}</button>`}</li>`).join('')}</ul>` : '<p class="sub">Everyone is paid up.</p>'}</div>`;
+}
+function dashView() {
+  const ctx = dashCtx(), d = APP.dash || {};
+  let h = `<div class="bar"><h2>Dashboard</h2><button class="btn ghost sm" data-act="installHelp">＋ Add to Home Screen</button></div>`;
+  if (!storageOk) h += `<div class="note"><div class="grow">This browser is not letting the app save data (private browsing?). Open the link in a normal window.</div></div>`;
+  const first = APP.primary;
+  if (first && !S[first].length) {
+    h += `<div class="card welcome"><h3>Welcome! Let's set up your tracker</h3><ol>${(d.welcome || ['Open <a href="#settings">Settings</a>: your details, prices and how clients pay you.', `Add your ${esc(APP.collections[first].title.toLowerCase())}.`, 'Log your work and payments. Invoices and totals fill in by themselves.']).map(x => `<li>${x}</li>`).join('')}</ol>
+      ${addBtn(first, 'Add first ' + APP.collections[first].singular.toLowerCase())} <button class="btn ghost" data-act="sample">Explore with sample data</button></div>`;
+  } else {
+    const days = S.settings.lastBackup ? (Date.now() - new Date(S.settings.lastBackup + 'T00:00:00')) / 864e5 : 999;
+    if (days > 14) h += `<div class="note"><div class="grow">${S.settings.lastBackup ? 'Your last backup was ' + fdate(S.settings.lastBackup) + '.' : 'You have not downloaded a backup yet.'} Your data lives only on this device, so keep a copy.</div><button class="btn sm sage" data-act="backup">Download backup</button></div>`;
+  }
+  const cards = d.cards ? d.cards(ctx) : [
+    card('Income · ' + ctx.monthName, money(ctx.monthInc), d.monthSub ? d.monthSub(ctx) : '', 't1'),
+    card('Owed to you', money(ctx.owed), plural(ctx.owing.length, APP.collections[APP.clientC].singular.toLowerCase()), 't3'),
+    card('Profit · ' + ctx.y, money(ctx.profit), money(ctx.incY) + ' in · ' + money(ctx.expY) + ' out', 't2'),
+    card('Set aside for taxes', money(ctx.tax), (+S.settings.taxPct || 0) + '% of ' + ctx.y + ' profit · <a href="#settings">change</a>')];
+  h += `<div class="stats">${cards.join('')}</div>`;
+  if (d.afterCards) h += d.afterCards(ctx);
+  h += `<div class="card"><div class="bar" style="margin:0 0 6px"><h3 style="margin:0 auto 0 0">${d.chartTitle || 'Income & expenses by month'}</h3>
+    <select data-ui="year">${ctx.years.map(v => `<option${v === ctx.y ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+    ${chart(ctx.incM, ctx.expM)}<div class="legend"><span><i style="background:var(--p)"></i>${d.incLabel || 'Income'}</span><span><i style="background:#A9B4AE"></i>${d.expLabel || 'Expenses'}</span></div></div>`;
+  const lists = d.lists ? d.lists(ctx) : (APP.balance ? [owingCard(ctx)] : []);
+  if (lists.length) h += `<div class="cols">${lists.join('')}</div>`;
+  return h;
+}
+
+/* ---------- statement / invoice (money mode) ---------- */
+function docHeader(title) {
+  const st = S.settings, who = st.business || st.name || 'Your name';
+  const contact = [st.business && st.name ? st.name : '', st.email, st.phone].filter(Boolean).map(esc).join(' · ');
+  return `<div class="sh-top"><div><div class="sh-biz">${esc(who)}</div><div class="sh-c">${contact}${st.address ? '<br>' + esc(st.address).replace(/\n/g, '<br>') : ''}${APP.headerExtra ? APP.headerExtra() : ''}</div></div><div class="sh-title">${esc(title)}</div></div>`;
+}
+function docFooter() {
+  const st = S.settings;
+  return (st.payInfo ? `<div class="sh-box"><div class="lbl">How to pay</div>${esc(st.payInfo).replace(/\n/g, '<br>')}</div>` : '') + `<div class="sh-foot">${esc(st.thanks || 'Thank you!')}</div>`;
+}
+const invNo = () => U.invNo || (S.settings.prefix + String(S.settings.nextInvoice).padStart(4, '0'));
+function periodControls(o) {
+  const t = today();
+  if (!U.invFrom || !U.invTo) {
+    if (o.period === 'week') { U.invFrom = weekStart(t, +S.settings.weekStart || 0); U.invTo = addDays(U.invFrom, 6); }
+    else if (o.period === 'all') { U.invFrom = '2000-01-01'; U.invTo = t; }
+    else { U.invFrom = monthStart(t); U.invTo = monthEnd(t); }
+  }
+  const lm = addDays(monthStart(t), -1), ws = weekStart(t, +S.settings.weekStart || 0);
+  const q = [['This month', monthStart(t), monthEnd(t)], ['Last month', monthStart(lm), lm], ['This week', ws, addDays(ws, 6)], ['Last week', addDays(ws, -7), addDays(ws, -1)], ['Everything', '2000-01-01', t]];
+  return `<div class="quick no-print">${q.map(([n, a, b]) => `<button class="btn sm ${U.invFrom === a && U.invTo === b ? 'sage' : 'ghost'}" data-act="period" data-id="${a}|${b}">${n}</button>`).join('')}</div>`;
+}
+A.period = id => { const [a, b] = id.split('|'); U.invFrom = a; U.invTo = b; render(); };
+function statementView(o) {
+  const cc = APP.clientC, col = APP.collections[cc];
+  let h = `<div class="bar no-print"><h2>${esc(o.tabTitle || 'Invoice')}</h2></div>`;
+  if (!S[cc].length) return h + `<div class="card empty"><b>Nothing to bill yet</b>Add ${esc(col.title.toLowerCase())} and their ${esc(o.workName || 'work')} first.<div style="margin-top:14px">${addBtn(cc)}</div></div>`;
+  const opts = S[cc].map(r => ({ r, b: APP.balance(r.id) })).sort((a, b) => (b.b > 0.004) - (a.b > 0.004) || (isInactive(cc, a.r) - isInactive(cc, b.r)) || String(label(cc, a.r)).localeCompare(label(cc, b.r)));
+  if (!byId(cc, U.invC)) U.invC = opts[0].r.id;
+  const r = byId(cc, U.invC);
+  const pc = periodControls(o);
+  const from = U.invFrom, to = U.invTo;
+  const all = APP.charges(r.id), pays = APP.paymentsFor(r.id);
+  const prev = round2(sum(all.filter(x => x.date < from), 'amount') - sum(pays.filter(p => p.date < from), 'amount'));
+  const lines = all.filter(x => x.date >= from && x.date <= to).sort((a, b) => a.date.localeCompare(b.date) || (a.ord || 0) - (b.ord || 0));
+  const paid = pays.filter(p => p.date >= from && p.date <= to).sort((a, b) => a.date.localeCompare(b.date));
+  const period = round2(sum(lines, 'amount')), paidSum = round2(sum(paid, 'amount'));
+  const total = round2(prev + period - paidSum);
+  const docTitle = U.docType || o.title || 'Invoice';
+  h += `<div class="inv-controls no-print">
+    <label class="fld"><span>${esc(col.singular)}</span><select data-ui="invC">${opts.map(({ r: x, b }) => `<option value="${x.id}"${x.id === r.id ? ' selected' : ''}>${esc(label(cc, x))}${b > 0.004 ? ' · owes ' + S.settings.currency + nf.format(b) : ''}</option>`).join('')}</select></label>
+    <label class="fld"><span>From</span><input type="date" data-ui="invFrom" value="${esc(from)}"></label>
+    <label class="fld"><span>To</span><input type="date" data-ui="invTo" value="${esc(to)}"></label>
+    ${o.docTypes ? `<label class="fld"><span>Document</span><select data-ui="docType">${o.docTypes.map(t => `<option${t === docTitle ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : `<label class="fld"><span>Number</span><input data-ui="invNo" value="${esc(invNo())}"></label>`}</div>${pc}
+    <div class="bar no-print" style="justify-content:flex-end"><span class="sub" style="margin-right:auto">${esc(o.note || 'Shows the work in this period, any earlier balance and payments received.')}</span><button class="btn" data-act="printDoc">Print / Save as PDF</button></div>`;
+  const bill = o.billTo ? o.billTo(r) : { name: r.name, lines: [r.email, r.phone] };
+  const head = o.cols || [['Date'], ['Description'], ['Amount', 'r']];
+  h += `<div class="sheet">${docHeader(docTitle)}
+    <div class="sh-meta"><div><div class="lbl">${esc(o.billLabel || 'Bill to')}</div><b>${esc(bill.name)}</b>${(bill.lines || []).filter(Boolean).map(x => `<div class="sub">${esc(x)}</div>`).join('')}${o.extraLeft ? o.extraLeft(r, docTitle) : ''}</div>
+    <div class="kv">${o.docTypes ? '' : `<span>No.</span><b>${esc(invNo())}</b>`}<span>Date</span><b>${fdate(today())}</b><span>Period</span><b>${from === '2000-01-01' ? 'All to ' + fdate(to) : fdate(from) + ' – ' + fdate(to)}</b>${total > 0.004 && !o.noDue ? `<span>Due</span><b>${fdate(addDays(today(), +S.settings.termsDays || 0))}</b>` : ''}</div></div>`;
+  if (o.beforeLines) h += o.beforeLines(r, docTitle);
+  if (!lines.length && !prev && !paid.length) h += `<div class="sh-empty">Nothing in this period for ${esc(label(cc, r))}. Try another period.</div>`;
+  else {
+    h += `<table class="sh-t"><thead><tr>${head.map(([t, c]) => `<th${c ? ` class="${c}"` : ''}>${t}</th>`).join('')}</tr></thead><tbody>${lines.map(x => `<tr>${(o.row ? o.row(x, docTitle) : [fdate(x.date), esc(x.desc), money(x.amount)]).map((v, i) => `<td${head[i] && head[i][1] ? ` class="${head[i][1]}"` : ''}>${v}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${head.length}" class="sub">No new charges in this period.</td></tr>`}</tbody></table>
+    <div class="sh-sum">${prev ? `<div><span>Previous balance</span><b>${money(prev)}</b></div>` : ''}<div><span>${esc(o.periodLabel || 'This period')}</span><b>${money(period)}</b></div>
+    ${paid.length > 4 ? `<div><span>Payments received (${paid.length})</span><b>−${money(paidSum)}</b></div>` : paid.map(p => `<div><span>Payment ${fdate(p.date)}${p.desc ? ' · ' + esc(p.desc) : ''}</span><b>−${money(p.amount)}</b></div>`).join('')}
+    <div class="tot"><span>${total > 0.004 ? 'Total due' : total < -0.004 ? 'Credit' : 'Balance'}</span><b>${money(Math.abs(total))}</b></div></div>
+    ${total <= 0.004 && (period || paidSum) ? `<p class="sh-note">${total < -0.004 ? 'You have a credit on your account.' : 'Paid in full. Thank you!'}</p>` : ''}`;
+  }
+  if (o.afterLines) h += o.afterLines(r, docTitle, { lines, paid, total });
+  h += docFooter() + '</div>';
+  return h;
+}
+
+/* ---------- bundle mode (sessions paid as packages) ---------- */
+function bundleBalance(o, cid) {
+  const charged = S[o.entries].filter(l => l.cid === cid && o.charged.includes(l.status)).sort((a, b) => a.date.localeCompare(b.date) || (a.created || 0) - (b.created || 0));
+  const pays = S[o.pays].filter(p => p.cid === cid);
+  const paidN = sum(pays, 'count');
+  const unpaid = charged.slice(paidN);
+  return { charged: charged.length, paidN, unpaid, owed: round2(sum(unpaid, 'price')), credit: Math.max(0, paidN - charged.length), hasPays: pays.length > 0 };
+}
+function bundleInvoiceView(o) {
+  const cc = APP.clientC;
+  let h = `<div class="bar no-print"><h2>Invoice</h2></div>`;
+  if (!S[cc].length) return h + `<div class="card empty"><b>Nothing to invoice yet</b>Add a client and their ${o.unit}s first.<div style="margin-top:14px">${addBtn(cc)}</div></div>`;
+  const opts = S[cc].map(r => ({ r, b: bundleBalance(o, r.id) })).sort((a, b) => (b.b.owed > 0) - (a.b.owed > 0) || String(a.r.name).localeCompare(b.r.name));
+  if (!byId(cc, U.invC)) U.invC = opts[0].r.id;
+  const r = byId(cc, U.invC), b = bundleBalance(o, r.id);
+  if (!U.invDate) U.invDate = today();
+  const pre = Math.max(0, parseInt(U.invPre, 10) || 0);
+  const lines = b.unpaid.map(l => ({ date: l.date, desc: `${o.desc(r, l)}${l.status !== o.charged[0] ? ' (' + l.status.toLowerCase() + ')' : ''}`, amt: +l.price || 0 }));
+  if (pre) lines.push({ date: '', desc: `Prepayment · ${plural(pre, 'upcoming ' + o.unit)} × ${money(r.rate)}`, amt: pre * (+r.rate || 0), raw: true });
+  const total = sum(lines, 'amt');
+  h += `<div class="inv-controls no-print">
+    <label class="fld"><span>Client</span><select data-ui="invC">${opts.map(({ r: x, b: bb }) => `<option value="${x.id}"${x.id === r.id ? ' selected' : ''}>${esc(x.name)}${bb.owed > 0 ? ' · owes ' + S.settings.currency + nf.format(bb.owed) : ''}</option>`).join('')}</select></label>
+    <label class="fld"><span>Invoice date</span><input type="date" data-ui="invDate" value="${esc(U.invDate)}"></label>
+    <label class="fld"><span>Prepay upcoming ${o.unit}s</span><input type="number" min="0" step="1" inputmode="numeric" data-ui="invPre" value="${pre}"></label>
+    <label class="fld"><span>Invoice no.</span><input data-ui="invNo" value="${esc(invNo())}"></label></div>
+    <div class="bar no-print" style="justify-content:flex-end"><span class="sub" style="margin-right:auto">Lists only what is due: unpaid ${o.unit}s plus any prepayment you add.</span><button class="btn" data-act="printDoc">Print / Save as PDF</button></div>`;
+  h += `<div class="sheet">${docHeader('Invoice')}<div class="sh-meta"><div><div class="lbl">Bill to</div><b>${esc(r.name)}</b><div class="sub">${esc([r.email, r.phone].filter(Boolean).join(' · '))}</div></div>
+    <div class="kv"><span>Invoice no.</span><b>${esc(invNo())}</b><span>Date</span><b>${fdate(U.invDate)}</b><span>Due</span><b>${fdate(addDays(U.invDate, +S.settings.termsDays || 0))}</b></div></div>`;
+  if (!lines.length) h += `<div class="sh-empty">No unpaid ${o.unit}s for ${esc(r.name)}.${b.credit ? ` ${plural(b.credit, 'prepaid ' + o.unit)} left.` : ''}<br>To bill in advance, enter a number in “Prepay upcoming ${o.unit}s”.</div>`;
+  else h += `<table class="sh-t"><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th></tr></thead><tbody>${lines.map(x => `<tr><td>${x.date ? fdate(x.date) : ''}</td><td>${x.raw ? x.desc : esc(x.desc)}</td><td class="r">${money(x.amt)}</td></tr>`).join('')}</tbody></table>
+    <div class="sh-sum"><div class="tot"><span>Total due</span><b>${money(total)}</b></div></div>${pre ? `<p class="sh-note">After this payment: ${plural(b.credit + pre, 'prepaid ' + o.unit)}.</p>` : ''}`;
+  return h + docFooter() + '</div>';
+}
+
+/* ---------- settings ---------- */
+function settingsView() {
+  const st = S.settings;
+  const F = (f) => fieldHtml(f, st[f.k] ?? '');
+  const coreSec = [
+    { h: 'About you (shown on documents)', fields: [{ k: 'name', l: 'Your name' }, { k: 'business', l: 'Business name (optional)' }, { k: 'email', l: 'Email', type: 'email' }, { k: 'phone', l: 'Phone', type: 'tel' }, { k: 'address', l: 'Address (optional)', t: 'area' }, ...(APP.aboutFields || [])] },
+    { h: 'Money', fields: [{ k: 'currency', l: 'Currency symbol' }, { k: 'taxPct', l: 'Set aside for taxes (% of profit)', t: 'num', min: 0 }, { k: 'methods', l: 'Payment methods (comma separated)', wide: 1 }] },
+    ...(APP.settings || []),
+    ...(APP.noDocs ? [] : [{ h: 'Invoices', fields: [{ k: 'prefix', l: 'Number prefix' }, { k: 'nextInvoice', l: 'Next number', t: 'num', min: 1, step: '1' }, { k: 'termsDays', l: 'Payment due in (days)', t: 'num', min: 0, step: '1' }, { k: 'thanks', l: 'Closing line' }, { k: 'payInfo', l: 'How clients can pay you (e.g. Venmo @name, Zelle email)', t: 'area' }] }])
+  ];
+  APP._setFields = coreSec.flatMap(s => s.fields);
+  return `<div class="bar"><h2>Settings</h2><button class="btn" data-act="saveSettings">Save settings</button></div>
+  <form id="settings-form" class="card set">${coreSec.map(s => `<h3>${esc(s.h)}</h3>${s.note ? `<p class="sub">${s.note}</p>` : ''}<div class="grid">${s.fields.map(F).join('')}</div>`).join('')}
+    <p class="hint">Tax figures in this app are simple estimates to help you save, not tax advice. Check your real numbers with a tax professional.</p>
+    <button class="btn" type="submit">Save settings</button></form>
+  <div class="card"><h3>Your data</h3>
+    <p class="sub">Everything is saved only on this device, in this browser. Nothing is sent anywhere. Download a backup now and then, and use it to move your data to another phone or computer.</p>
+    <p class="sub">Last backup: <b>${st.lastBackup ? fdate(st.lastBackup) : 'never'}</b></p>
+    <div class="bar" style="margin:10px 0 0"><button class="btn sage" data-act="backup">Download backup</button><button class="btn ghost" data-act="restore">Restore backup</button><button class="btn ghost" data-act="installHelp">Add to Home Screen</button></div>
+    <div class="bar" style="margin:10px 0 0"><button class="btn ghost" data-act="sample">Load sample data</button><button class="btn danger" data-act="erase">Erase all data</button></div></div>`;
+}
+A.saveSettings = () => {
+  const f = $('#settings-form'); const d = Object.fromEntries(new FormData(f));
+  (APP._setFields || []).forEach(x => { S.settings[x.k] = readField(x, d, f); });
+  if (!S.settings.currency) S.settings.currency = '$';
+  S.settings.nextInvoice = Math.max(1, parseInt(S.settings.nextInvoice, 10) || 1);
+  save(); render(); toast('Settings saved');
+};
+document.addEventListener('submit', e => { if (e.target.id === 'settings-form') { e.preventDefault(); A.saveSettings(); } });
+A.backup = () => {
+  S.settings.lastBackup = today(); save();
+  const blob = new Blob([JSON.stringify(Object.assign({ app: APP.id }, S), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = APP.id + '-backup-' + today() + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  render(); toast('Backup downloaded');
+};
+A.restore = () => $('#restore-file').click();
+document.addEventListener('change', e => {
+  if (e.target.id !== 'restore-file') return;
+  const file = e.target.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || !d.settings || (d.app && d.app !== APP.id)) throw new Error('bad');
+      ask('Replace all data on this device with this backup?', 'Restore', () => { S = adopt(d); toast('Backup restored'); });
+    } catch (err) { toast('This file is not a backup from this app.'); }
+    e.target.value = '';
+  };
+  rd.readAsText(file);
+});
+A.sample = () => {
+  const go = () => { S = adopt(APP.sample()); S.settings.lastBackup = today(); save(); location.hash = 'dashboard'; render(); toast('Sample data loaded'); };
+  if (S[APP.primary].length) ask('Replace your data with sample data? Download a backup first if you want to keep it.', 'Replace', go); else go();
+};
+A.erase = () => ask('Erase ALL data on this device? This cannot be undone.', 'Erase all', () => { const keep = S.settings; S = blank(); S.settings = Object.assign(keep, { nextInvoice: 1 }); toast('All data erased'); });
+A.installHelp = () => info('Add to your Home Screen', `
+  <p><b>iPhone / iPad (Safari):</b> tap the Share button <span class="tag">⬆︎</span>, then <b>Add to Home Screen</b>.</p>
+  <p><b>Android (Chrome):</b> tap the menu <span class="tag">⋮</span>, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+  <p><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar, or menu → <b>Install ${esc(APP.title)}</b>.</p>
+  <p class="hint">After the first visit the app also works offline. Your data stays on this device only. To move it to another device, use Settings → Download backup, then Restore backup on the other device.</p>`);
+
+/* ---------- render ---------- */
+function render() {
+  const tab = location.hash.slice(1);
+  const t = APP.tabs.some(x => x[0] === tab) ? tab : 'dashboard';
+  $('#nav').innerHTML = APP.tabs.map(([k, l]) => `<a href="#${k}" class="${k === t ? 'on' : ''}">${l}</a>`).join('');
+  const v = (APP.views && APP.views[t]) ? APP.views[t]() : t === 'dashboard' ? dashView() : t === 'settings' ? settingsView() : APP.collections[t] ? listView(t) : '';
+  $('#view').innerHTML = v + `<div class="foot">${esc(APP.title)} · Licensed for one business</div>`;
+  if (APP.after) APP.after(t);
+  const on = document.querySelector('#nav a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+/* sample-data helpers */
+const daysAgo = n => addDays(today(), -n);
+function seedRand(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+function start() {
+  S = blank(); load(); render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+const SCHED_C = ['Advertising (line 8)', 'Car & truck (line 9)', 'Commissions & fees (line 10)', 'Contract labor (line 11)', 'Insurance (line 15)', 'Legal & professional (line 17)', 'Office expense (line 18)',
+  'Rent or lease (line 20)', 'Repairs (line 21)', 'Supplies (line 22)', 'Taxes & licenses (line 23)', 'Travel (line 24a)', 'Business meals (line 24b)', 'Utilities (line 25)',
+  'Software & subscriptions (line 27a)', 'Phone & internet (line 27a)', 'Education (line 27a)', 'Other (line 27a)'];
+const QTRS = y => [['Q1', `${y}-01-01`, `${y}-03-31`, `${y}-04-15`], ['Q2', `${y}-04-01`, `${y}-05-31`, `${y}-06-15`], ['Q3', `${y}-06-01`, `${y}-08-31`, `${y}-09-15`], ['Q4', `${y}-09-01`, `${y}-12-31`, `${+y + 1}-01-15`]];
+const inRange = (arr, a, b) => arr.filter(x => x.date >= a && x.date <= b);
+function quarterRow(y, q) {
+  const st = S.settings;
+  const inc = sum(inRange(S.income, q[1], q[2]), 'amount');
+  const exp = sum(inRange(S.expenses, q[1], q[2]), x => /meals/i.test(x.category) ? (+x.amount || 0) * 0.5 : +x.amount || 0);
+  const miles = sum(inRange(S.mileage, q[1], q[2]), 'miles') * irs();
+  const home = Math.min(300, +st.homeSqft || 0) * (+st.homeRate || 5) / 4;
+  const net = inc - exp - miles - home;
+  const se = net > 0 ? net * 0.9235 * (+st.seRate || 15.3) / 100 : 0;
+  const income = Math.max(0, net - se / 2) * (+st.incomePct || 0) / 100;
+  const state = Math.max(0, net) * (+st.statePct || 0) / 100;
+  const est = round2(se + income + state);
+  const paid = sum(S.taxpay.filter(t => t.quarter === q[0] && String(t.year) === String(y)), 'amount');
+  return { q: q[0], from: q[1], to: q[2], due: q[3], inc, exp, miles, home, net, se, income, state, est, paid };
+}
+Object.assign(APP, {
+  id: 'freelancer', title: 'Freelancer Income & Tax Tracker', primary: 'income', noInvoice: true, noDocs: true,
+  tabs: [['dashboard', 'Dashboard'], ['income', 'Income'], ['expenses', 'Expenses'], ['quarterly', 'Quarterly taxes'], ['taxpay', 'Tax payments'], ['mileage', 'Mileage'], ['settings', 'Settings']],
+  settingsDefaults: { taxPct: 25 },
+  settings: [{ h: 'Tax estimate', note: 'These are rough estimates to help you save. Your real tax depends on your whole return. Ask a tax pro for your actual rate.', fields: [
+    { k: 'incomePct', l: 'Federal income tax rate estimate (%)', t: 'num', min: 0, d: 12, help: 'Your expected bracket, e.g. 10, 12, 22' }, { k: 'seRate', l: 'Self-employment tax (%)', t: 'num', d: 15.3, help: 'Applied to 92.35% of net profit' },
+    { k: 'statePct', l: 'State income tax estimate (%)', t: 'num', min: 0, d: 0 }, { k: 'homeSqft', l: 'Home office (sq ft, simplified method)', t: 'num', min: 0, d: 0, help: '$5 per sq ft, up to 300 sq ft' },
+    { k: 'homeRate', l: 'Home office rate ($ per sq ft)', t: 'num', d: 5 }, { k: 'threshold1099', l: '1099-NEC reporting threshold', t: 'money', d: 2000, help: '$2,000 for payments made in 2026 (was $600 before). Check each year.' }, SETTINGS_IRS] }],
+  collections: {
+    income: {
+      title: 'Income', singular: 'Payment', period: 'year', filter: false,
+      fields: [{ k: 'date', l: 'Date received', t: 'date', req: 1 }, { k: 'client', l: 'Client', req: 1, list: () => [...new Set(S.income.map(i => i.client))].sort() },
+        { k: 'platform', l: 'Paid via', t: 'sel', o: ['Direct / bank', 'PayPal', 'Stripe', 'Upwork', 'Fiverr', 'Etsy', 'Venmo', 'Zelle', 'Check', 'Other'] },
+        { k: 'amount', l: 'Amount', t: 'money', req: 1, min: 0 }, { k: 'invoice', l: 'Invoice #' }, { k: 'notes', l: 'Note' }],
+      top: rows => {
+        const y = U['f_income_p'] || String(new Date().getFullYear()), th = +S.settings.threshold1099 || 2000;
+        const by = {}; S.income.filter(i => i.date.startsWith(y)).forEach(i => by[i.client] = (by[i.client] || 0) + (+i.amount || 0));
+        const list = Object.entries(by).sort((a, b) => b[1] - a[1]);
+        return list.length && y ? `<div class="card"><h3>1099 check · ${esc(y)}</h3><p class="sub">A client who pays you ${money(th)} or more in the year for services should send you a 1099-NEC. Payment apps and platforms may send a 1099-K instead. Report all income either way.</p>
+          <ul class="mini">${list.map(([c, v]) => `<li><div class="grow"><b>${esc(c)}</b></div><b>${money(v)}</b>${v >= th ? '<span class="tag p">Expect 1099</span>' : '<span class="tag muted">Under threshold</span>'}</li>`).join('')}</ul></div>` : '';
+      },
+      cols: [{ l: 'Date', f: r => fdate(r.date) + (r.notes ? `<div class="sub">${esc(r.notes)}</div>` : '') }, { l: 'Client', f: r => esc(r.client) }, { l: 'Paid via', f: r => esc(r.platform) }, { l: 'Invoice', f: r => esc(r.invoice || '') }, { l: 'Amount', r: 1, f: r => '<b>' + money(r.amount) + '</b>' }],
+      totals: rows => `<span>Payments: <b>${rows.length}</b></span><span>Total: <b>${money(sum(rows, 'amount'))}</b></span>`,
+      empty: 'Every payment you receive, with who paid and how.'
+    },
+    expenses: expensesCol(SCHED_C, { hint: 'Categories follow Schedule C lines. Business meals are counted at 50% in the tax estimate.' }),
+    taxpay: {
+      title: 'Tax payments', singular: 'Tax payment', period: 'year', filter: false,
+      fields: [{ k: 'date', l: 'Date paid', t: 'date', req: 1 }, { k: 'year', l: 'Tax year', t: 'num', step: '1', d: () => new Date().getFullYear() }, { k: 'quarter', l: 'Quarter', t: 'sel', o: ['Q1', 'Q2', 'Q3', 'Q4'] },
+        { k: 'kind', l: 'Paid to', t: 'sel', o: ['IRS (federal)', 'State'] }, { k: 'amount', l: 'Amount', t: 'money', req: 1, min: 0 }, { k: 'notes', l: 'Confirmation #' }],
+      cols: [{ l: 'Date', f: r => fdate(r.date) }, { l: 'For', f: r => esc(r.quarter + ' ' + r.year) }, { l: 'Paid to', f: r => esc(r.kind) }, { l: 'Confirmation', f: r => esc(r.notes || '') }, { l: 'Amount', r: 1, f: r => '<b>' + money(r.amount) + '</b>' }],
+      totals: rows => `<span>Total paid: <b>${money(sum(rows, 'amount'))}</b></span>`, empty: 'Estimated tax payments you send to the IRS or your state.'
+    },
+    mileage: mileageCol()
+  },
+  income: () => S.income.map(i => ({ date: i.date, amount: i.amount })),
+  views: {
+    quarterly: () => {
+      const y = U.qYear || (U.qYear = String(new Date().getFullYear()));
+      const rows = QTRS(y).map(q => quarterRow(y, q)), t = today();
+      const T = k => sum(rows, k);
+      let h = `<div class="bar"><h2>Quarterly taxes</h2><select data-ui="qYear">${yearsOf([S.income, S.expenses]).map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select>${addBtn('taxpay', '＋ Record tax payment')}</div>
+        <div class="note"><div class="grow">Estimate = self-employment tax (${+S.settings.seRate || 15.3}% of 92.35% of profit) + income tax at ${+S.settings.incomePct || 0}%${+S.settings.statePct ? ' + state ' + S.settings.statePct + '%' : ''}. A planning tool, not tax advice. <a href="#settings">Change rates</a></div></div>
+        <table class="list"><thead><tr><th>Quarter</th><th class="r">Income</th><th class="r">Deductions</th><th class="r">Profit</th><th class="r">Estimated tax</th><th class="r">Paid</th><th>Due</th></tr></thead><tbody>`;
+      rows.forEach(r => { const left = round2(r.est - r.paid);
+        h += `<tr><td class="first">${r.q} · ${new Date(r.from + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' })}–${new Date(r.to + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' })}</td><td class="r" data-label="Income"><div>${money(r.inc)}</div></td>
+          <td class="r" data-label="Deductions"><div>${money(r.exp + r.miles + r.home)}<div class="sub">expenses ${money(r.exp)}${r.miles ? ' · miles ' + money(r.miles) : ''}${r.home ? ' · home ' + money(r.home) : ''}</div></div></td>
+          <td class="r" data-label="Profit"><div>${money(r.net)}</div></td><td class="r" data-label="Estimated tax"><div><b>${money(r.est)}</b><div class="sub">SE ${money(r.se)} · income ${money(r.income)}${r.state ? ' · state ' + money(r.state) : ''}</div></div></td>
+          <td class="r" data-label="Paid"><div>${money(r.paid)}</div></td><td data-label="Due"><div>${fdate(r.due)} ${left > 0.5 ? (r.due < t ? `<span class="tag due">${money(left)} short</span>` : `<span class="tag warn">${money(left)} to pay</span>`) : r.est ? '<span class="tag ok">Covered</span>' : ''}</div></td><td></td></tr>`; });
+      h += `</tbody></table><div class="total-line"><span>Year profit: <b>${money(T('net'))}</b></span><span>Estimated tax: <b>${money(T('est'))}</b></span><span>Paid: <b>${money(T('paid'))}</b></span></div>`;
+      return h + `<p class="hint">Quarters follow IRS estimated-tax periods: Jan–Mar (due Apr 15), Apr–May (Jun 15), Jun–Aug (Sep 15), Sep–Dec (Jan 15). Due dates move to the next business day when they fall on a weekend or holiday.</p>`;
+    }
+  },
+  dash: {
+    cards: ctx => {
+      const y = String(ctx.y), rows = QTRS(y).map(q => quarterRow(y, q)), t = today();
+      const next = rows.find(r => r.due >= t) || rows[3];
+      const best = ctx.incM.indexOf(Math.max(...ctx.incM));
+      return [card('Profit · ' + y, money(sum(rows, 'net')), money(ctx.incY) + ' income', 't2'), card('Estimated tax · ' + y, money(sum(rows, 'est')), money(sum(rows, 'paid')) + ' paid so far', 't3'),
+        card('Next due · ' + next.q, fdate(next.due), money(Math.max(0, next.est - next.paid)) + ' estimated', 't1'),
+        card('Best month', ctx.incY ? new Date(y + '-' + String(best + 1).padStart(2, '0') + '-01T00:00:00').toLocaleDateString('en-US', { month: 'long' }) : '—', ctx.incY ? money(ctx.incM[best]) : '')];
+    },
+    lists: ctx => {
+      const by = {}; S.income.filter(i => i.date.startsWith(String(ctx.y))).forEach(i => by[i.client] = (by[i.client] || 0) + (+i.amount || 0));
+      const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const ex = {}; S.expenses.filter(i => i.date.startsWith(String(ctx.y))).forEach(i => ex[i.category] = (ex[i.category] || 0) + (+i.amount || 0));
+      const topE = Object.entries(ex).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      return [`<div class="card"><h3>Top clients · ${ctx.y}</h3>${top.length ? `<ul class="mini">${top.map(([c, v]) => `<li><div class="grow"><b>${esc(c)}</b></div><b>${money(v)}</b></li>`).join('')}</ul>` : '<p class="sub">No income yet.</p>'}</div>`,
+        `<div class="card"><h3>Biggest expenses · ${ctx.y}</h3>${topE.length ? `<ul class="mini">${topE.map(([c, v]) => `<li><div class="grow">${esc(c)}</div><b>${money(v)}</b></li>`).join('')}</ul>` : '<p class="sub">No expenses yet.</p>'}</div>`];
+    }
+  },
+  sample() {
+    const d = { settings: Object.assign(blankSettings(), { name: 'Sam Rivera', business: 'Rivera Design Co.', email: 'sam@example.com', homeSqft: 120, incomePct: 12 }), income: [], expenses: [], taxpay: [], mileage: [] };
+    let k = 0; const y = today().slice(0, 4), m = +today().slice(5, 7);
+    const cl = [['Brightside Marketing', 'Direct / bank', 1800], ['Oak & Ivy Cafe', 'Zelle', 650], ['Upwork clients', 'Upwork', 900], ['Northwind Apps', 'Stripe', 1400], ['Etsy shop', 'Etsy', 260]];
+    for (let mo = 1; mo <= m; mo++) cl.forEach(([client, platform, base], i) => { if ((mo + i) % 3 === 0 && i > 1) return; const day = Math.min(28, 5 + i * 5); const date = `${y}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`; if (date > today()) return;
+      d.income.push({ id: 'i' + k++, date, client, platform, amount: Math.round(base * (0.8 + ((mo * 7 + i * 3) % 5) / 10)), invoice: 'SR-' + String(100 + k), notes: '' }); });
+    const ex = [['Software & subscriptions (line 27a)', 'Adobe Creative Cloud', 59.99, 'all'], ['Phone & internet (line 27a)', 'Internet (business share)', 45, 'all'], ['Office expense (line 18)', 'Printer ink & paper', 38.4, 4], ['Education (line 27a)', 'UX course', 199, 3],
+      ['Advertising (line 8)', 'Portfolio site & ads', 120, 6], ['Business meals (line 24b)', 'Client lunch', 64, 5], ['Commissions & fees (line 10)', 'Upwork & Stripe fees', 92, 'all'], ['Supplies (line 22)', 'Drawing tablet', 329, 2]];
+    for (let mo = 1; mo <= m; mo++) ex.forEach(([category, desc, amount, when]) => { if (when !== 'all' && when !== mo) return; const date = `${y}-${String(mo).padStart(2, '0')}-12`; if (date <= today()) d.expenses.push({ id: 'e' + k++, date, category, desc, amount, notes: '' }); });
+    [[`${y}-04-14`, 'Q1', 2850], [`${y}-06-12`, 'Q2', 2100], [`${y}-09-15`, 'Q3', 2950]].forEach(([date, quarter, amount]) => { if (date <= today()) d.taxpay.push({ id: 't' + k++, date, year: +y, quarter, kind: 'IRS (federal)', amount, notes: '' }); });
+    for (let n = 300; n > 0; n -= 21) { const date = daysAgo(n); if (date.startsWith(y)) d.mileage.push({ id: 'm' + k++, date, purpose: 'Client meeting', miles: 18 + n % 11 }); }
+    return d;
+  }
+});
+
+start();
+</script>
+</body>
+</html>
