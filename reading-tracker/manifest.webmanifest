@@ -1,0 +1,30 @@
+{
+ "name": "Reading Tracker",
+ "short_name": "Reading",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F26B4F",
+ "theme_color": "#F26B4F",
+ "description": "Reading tracker with a yearly goal, a bookshelf that fills up, streaks and stats.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
