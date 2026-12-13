@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutor Business Tracker</title>
+<meta name="claude:search" content="A tracker app for private tutors: students, lessons, lesson-bundle payments, invoices for parents, expenses and a monthly income dashboard. Warm sage and terracotta design with cards and a bar chart. Works offline and can be added to the home screen.">
+<meta name="description" content="Students, lessons, payments and invoices for private tutors. By Tutor Studio.">
+<meta name="theme-color" content="#5E7A5A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tutor Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --cream:#FAF6EF; --paper:#FFFDF9; --sage:#8FA68A; --sage-d:#5E7A5A; --sage-l:#E7EEE3;
+  --terra:#C9734F; --terra-d:#A85A3A; --blush:#F6E6DA; --ink:#2F3437; --muted:#7A7F80;
+  --line:#E8DFD2; --red:#B5482F; --amber:#C8922E;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+a{color:var(--terra-d)}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 20px 10px;max-width:1100px;margin:0 auto}
+.top svg{flex:none}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-d)}
+.top h1{font-size:22px;line-height:1.1}
+nav{position:sticky;top:0;z-index:5;background:rgba(250,246,239,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:0 auto;padding:8px 16px;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+nav a.on{background:var(--sage-d);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:18px 20px 60px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
+.bar h2{font-size:24px;margin-right:auto}
+.btn{appearance:none;border:0;background:var(--terra);color:#fff;font:600 14px var(--sans);padding:9px 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--terra-d)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--paper)}
+.btn.sage{background:var(--sage-d)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.danger{background:transparent;color:var(--red);border:1px solid #E9C7BC}
+.ic{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:15px;padding:4px 7px;border-radius:7px}
+.ic:hover{background:var(--blush);color:var(--ink)}
+select,input,textarea{font:15px var(--sans);color:var(--ink);background:#FFF8E8;border:1px solid #E9DCC3;border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--sage);outline-offset:0;border-color:var(--sage)}
+.bar select,.bar input{width:auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px}
+.card h3{font-size:18px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 14px}
+.stat{border-radius:16px;padding:14px 16px;border:1px solid var(--line);background:var(--paper)}
+.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font:26px/1.2 var(--serif);margin-top:4px}
+.stat .s{font-size:12px;color:var(--muted)}
+.stat.t1{background:var(--blush)} .stat.t2{background:var(--sage-l)} .stat.t3{background:#FBF0D9}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+table.list{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.list th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:#F4EEE4;padding:9px 12px}
+table.list td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:middle}
+table.list td.r,table.list th.r{text-align:right}
+td.actions{white-space:nowrap;text-align:right}
+.sub{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#EFE9DF;color:var(--ink);white-space:nowrap}
+.tag.ok{background:var(--sage-l);color:var(--sage-d)}
+.tag.due{background:#F7DCD3;color:var(--red)}
+.tag.warn{background:#FBEBCB;color:#8A6216}
+.tag.sch{background:#E3ECF3;color:#3E6584}
+.tag.muted{background:#EFEDEA;color:var(--muted)}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.mini li:first-child{border-top:0}
+.mini li .grow{flex:1;min-width:0}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.empty b{display:block;font:20px var(--serif);color:var(--ink);margin-bottom:6px}
+.welcome{background:linear-gradient(135deg,var(--sage-l),var(--blush));border:0}
+.welcome ol{margin:8px 0 12px;padding-left:20px}
+.note{background:#FBF0D9;border:1px solid #F0DDB3;border-radius:12px;padding:10px 14px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note .grow{flex:1;min-width:200px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px var(--sans);fill:var(--muted)}
+.chart .bi{fill:var(--terra)} .chart .be{fill:var(--sage)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.total-line{display:flex;justify-content:flex-end;gap:18px;font-size:14px;color:var(--muted);margin:8px 4px 0}
+.total-line b{color:var(--ink)}
+/* modal */
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(47,52,55,.25)}
+dialog::backdrop{background:rgba(47,52,55,.35)}
+dialog form{display:flex;flex-direction:column;max-height:90vh}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+.mhead h2{font-size:22px}
+.mbody{padding:6px 20px 10px;overflow:auto}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.fld.wide{grid-column:1/-1}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:30px}
+/* settings */
+.set h3{margin-top:6px}
+.set .grid{margin-bottom:14px}
+/* invoice */
+.inv-controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:0 0 14px}
+@media(max-width:760px){.inv-controls{grid-template-columns:1fr 1fr}}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;max-width:780px;margin:0 auto;padding:44px 48px;box-shadow:0 8px 30px rgba(47,52,55,.07)}
+.sh-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:2px solid var(--terra);padding-bottom:18px}
+.sh-biz{font:22px var(--serif)}
+.sh-c{font-size:13px;color:var(--muted);margin-top:4px}
+.sh-title{font:italic 40px/1 var(--serif);color:var(--terra)}
+.sh-meta{display:flex;justify-content:space-between;gap:20px;margin:22px 0;font-size:14px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--sage-d);margin-bottom:4px}
+.kv{display:grid;grid-template-columns:auto auto;gap:3px 16px;text-align:right}
+.kv span{color:var(--muted)}
+.sh-t{width:100%;border-collapse:collapse;font-size:14px}
+.sh-t th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px;font-weight:600}
+.sh-t td{padding:9px 6px;border-bottom:1px solid #F1ECE4}
+.sh-t .r{text-align:right}
+.sh-total{display:flex;justify-content:flex-end;align-items:baseline;gap:24px;margin-top:16px}
+.sh-total span{color:var(--muted);font-size:14px}
+.sh-total b{font:28px var(--serif)}
+.sh-note{font-size:13px;color:var(--muted);text-align:right;margin:6px 0 0}
+.sh-pay{margin-top:26px;background:var(--cream);border-radius:10px;padding:12px 16px;font-size:14px}
+.sh-foot{margin-top:26px;font:italic 16px var(--serif);color:var(--sage-d)}
+.sh-empty{padding:30px 0;text-align:center;color:var(--muted)}
+@media(max-width:600px){.sheet{padding:24px 18px}.sh-title{font-size:30px}.sh-meta{flex-direction:column}.kv{text-align:left}}
+/* mobile tables */
+@media(max-width:700px){
+  main{padding:14px 14px 60px}
+  .bar h2{font-size:21px}
+  table.list,table.list tbody{display:block;border:0;background:transparent}
+  table.list thead{display:none}
+  table.list tr{display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;padding:8px 14px}
+  table.list td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0;text-align:right}
+  table.list td::before{content:attr(data-label);color:var(--muted);font-size:12px;text-align:left}
+  table.list td.first{font-weight:600;text-align:left;display:block}
+  table.list td.first::before{content:none}
+  table.list td.actions{justify-content:flex-end;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px;white-space:normal}
+  .chart text{font-size:20px}
+  table.list td.actions::before{content:none}
+}
+@media print{
+  body{background:#fff}
+  .top,nav,.no-print,#toast,.foot{display:none!important}
+  main{padding:0;max-width:none}
+  .sheet{border:0;box-shadow:none;margin:0;max-width:none;padding:0}
+  @page{margin:16mm}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#5E7A5A"/><rect x="10" y="8" width="20" height="25" rx="3" fill="#FAF6EF"/><path d="M24 8h4v10l-2-1.6L24 18z" fill="#C9734F"/><path d="M14 22h12M14 26h8" stroke="#8FA68A" stroke-width="2" stroke-linecap="round"/></svg>
+  <div><div class="eyebrow">Tutor Studio</div><h1>Tutor Business Tracker</h1></div>
+</header>
+<nav><div class="in" id="nav"></div></nav>
+<main id="view"></main>
+<dialog id="modal"><form id="modal-form" novalidate></form></dialog>
+<input type="file" id="restore-file" accept=".json,application/json" hidden>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ---------- storage ---------- */
+const KEY = 'tutorStudio.tracker.v1';
+let storageOk = true;
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
+const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const today = () => ymd(new Date());
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return ymd(x); };
+
+function blank() {
+  return {
+    settings: { name: '', business: '', email: '', phone: '', address: '', currency: '$', rate: 50, length: 60,
+      taxPct: 25, prefix: 'INV-', nextInvoice: 1, termsDays: 7,
+      methods: 'Venmo, Zelle, PayPal, Cash, Check, Card', payInfo: '', thanks: 'Thank you!', lastBackup: '' },
+    students: [], lessons: [], payments: [], expenses: []
+  };
+}
+let S = blank();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const d = JSON.parse(raw); S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, d.settings || {}); }
+  } catch (e) { storageOk = false; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { storageOk = false; toast('Could not save on this device. Please download a backup.'); }
+}
+if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => { n = Number(n) || 0; return (n < 0 ? '−' : '') + esc(S.settings.currency) + nf.format(Math.abs(n)); };
+const fdate = d => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); return isNaN(x) ? esc(d) : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const monthName = ym => { const x = new Date(ym + '-01T00:00:00'); return x.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); };
+const sum = (arr, f) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+const student = id => S.students.find(s => s.id === id);
+const sname = id => (student(id) || {}).name || '(deleted student)';
+const CHARGED = ['Completed', 'Late cancel', 'No-show'];
+const STATUSES = ['Completed', 'Scheduled', 'Late cancel', 'No-show', 'Cancelled'];
+const EXP_CATS = ['Teaching materials', 'Books', 'Software & apps', 'Travel & mileage', 'Advertising', 'Fees & bank', 'Phone & internet', 'Training', 'Other'];
+const methods = () => S.settings.methods.split(',').map(s => s.trim()).filter(Boolean);
+const studentsSorted = () => S.students.slice().sort((a, b) => (a.status === 'Active' ? 0 : 1) - (b.status === 'Active' ? 0 : 1) || a.name.localeCompare(b.name));
+const studentOpts = () => studentsSorted().map(s => [s.id, s.name + (s.status && s.status !== 'Active' ? ' (' + s.status.toLowerCase() + ')' : '')]);
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+/* Every payment is a bundle of lessons (1 lesson = a bundle of 1).
+   Paid lessons cover the oldest charged lessons first. */
+function balance(sid) {
+  const charged = S.lessons.filter(l => l.studentId === sid && CHARGED.includes(l.status))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.created || 0) - (b.created || 0));
+  const pays = S.payments.filter(p => p.studentId === sid);
+  const paidLessons = sum(pays, p => p.lessons);
+  const unpaid = charged.slice(paidLessons);
+  return { charged: charged.length, paidLessons, paidAmt: sum(pays, p => p.amount), unpaid,
+    owed: sum(unpaid, l => l.price), credit: Math.max(0, paidLessons - charged.length), hasPayments: pays.length > 0 };
+}
+
+/* ---------- UI state ---------- */
+const U = { year: new Date().getFullYear(), lessonStudent: '', lessonMonth: '', payStudent: '', expYear: String(new Date().getFullYear()),
+  invStudent: '', invDate: today(), invPrepay: '0', invNo: '' };
+
+/* ---------- forms ---------- */
+const F = {
+  text: (l, n, v = '', x = '') => `<label class="fld"><span>${l}</span><input name="${n}" value="${esc(v)}" ${x}></label>`,
+  num: (l, n, v = '', x = '') => `<label class="fld"><span>${l}</span><input type="number" inputmode="decimal" step="any" name="${n}" value="${esc(v)}" ${x}></label>`,
+  date: (l, n, v) => `<label class="fld"><span>${l}</span><input type="date" name="${n}" value="${esc(v)}" required></label>`,
+  sel: (l, n, opts, v, x = '') => `<label class="fld"><span>${l}</span><select name="${n}" ${x}>${opts.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${String(val) === String(v) ? ' selected' : ''}>${esc(lab)}</option>`; }).join('')}</select></label>`,
+  area: (l, n, v = '') => `<label class="fld wide"><span>${l}</span><textarea name="${n}" rows="2">${esc(v)}</textarea></label>`
+};
+function ask(msg, okLabel, fn) { openForm('Are you sure?', `<p>${esc(msg)}</p>`, () => { fn(); }, okLabel); }
+function closeModal() { const d = $('#modal'); if (d.close) d.close(); else d.removeAttribute('open'); }
+function openForm(title, body, onSave, saveLabel = 'Save') {
+  const dlg = $('#modal'), f = $('#modal-form');
+  f.innerHTML = `<div class="mhead"><h2>${esc(title)}</h2><button type="button" class="ic" data-close aria-label="Close">✕</button></div>
+    <div class="mbody">${body}</div>
+    <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn">${saveLabel}</button></div>`;
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const bad = [...f.querySelectorAll('[required]')].find(i => !String(i.value).trim());
+    if (bad) { bad.focus(); toast('Please fill in the required field.'); return; }
+    const data = Object.fromEntries(new FormData(f));
+    if (onSave(data) !== false) { closeModal(); save(); render(); }
+  };
+  f.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+  return f;
+}
+
+/* ---------- actions ---------- */
+const A = {};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const f = A[b.dataset.act]; if (f) { e.preventDefault(); f(b.dataset.id, b); }
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-ui]'); if (!el) return;
+  U[el.dataset.ui] = el.value; render();
+});
+
+/* students */
+A.addStudent = () => studentForm();
+A.editStudent = id => studentForm(student(id));
+function studentForm(s) {
+  const st = S.settings; s = s || {};
+  openForm(s.id ? 'Edit student' : 'New student', `<div class="grid">
+    ${F.text('Student name *', 'name', s.name, 'required')}
+    ${F.text('Subject', 'subject', s.subject, 'placeholder="e.g. Math, Piano"')}
+    ${F.text('Parent / contact name', 'parent', s.parent)}
+    ${F.text('Email', 'email', s.email, 'type="email" inputmode="email"')}
+    ${F.text('Phone', 'phone', s.phone, 'type="tel"')}
+    ${F.num('Price per lesson (' + esc(st.currency) + ')', 'rate', s.rate ?? st.rate, 'min="0"')}
+    ${F.num('Lesson length (minutes)', 'length', s.length ?? st.length, 'min="0"')}
+    ${F.sel('Status', 'status', ['Active', 'Paused', 'Finished'], s.status || 'Active')}
+    ${F.area('Notes', 'notes', s.notes)}</div>`,
+  d => {
+    const o = { name: d.name.trim(), subject: d.subject.trim(), parent: d.parent.trim(), email: d.email.trim(), phone: d.phone.trim(),
+      rate: +d.rate || 0, length: +d.length || 0, status: d.status, notes: d.notes };
+    if (s.id) Object.assign(student(s.id), o); else S.students.push(Object.assign({ id: uid() }, o));
+    toast('Student saved');
+  });
+}
+A.delStudent = id => {
+  const n = S.lessons.filter(l => l.studentId === id).length + S.payments.filter(p => p.studentId === id).length;
+  ask(`Delete ${sname(id)}${n ? ' and their ' + n + ' lessons and payments' : ''}? This cannot be undone.`, 'Delete', () => {
+  S.students = S.students.filter(s => s.id !== id);
+  S.lessons = S.lessons.filter(l => l.studentId !== id);
+  S.payments = S.payments.filter(p => p.studentId !== id);
+  toast('Student deleted'); });
+};
+function needStudent() { if (S.students.length) return true; toast('Add a student first'); location.hash = 'students'; return false; }
+
+/* lessons */
+A.addLesson = () => lessonForm(null, U.lessonStudent);
+A.lessonFor = id => lessonForm(null, id);
+A.editLesson = id => lessonForm(S.lessons.find(l => l.id === id));
+A.delLesson = id => ask('Delete this lesson?', 'Delete', () => { S.lessons = S.lessons.filter(l => l.id !== id); toast('Lesson deleted'); });
+A.doneLesson = id => { const l = S.lessons.find(x => x.id === id); if (l) { l.status = 'Completed'; save(); render(); toast('Marked as completed'); } };
+function lessonForm(l, presetSid) {
+  if (!needStudent()) return;
+  l = l || {};
+  const first = studentsSorted()[0];
+  const sid = l.studentId || (student(presetSid) ? presetSid : first.id);
+  const s = student(sid) || {};
+  const f = openForm(l.id ? 'Edit lesson' : 'New lesson', `<div class="grid">
+    ${F.date('Date', 'date', l.date || today())}
+    ${F.sel('Student', 'studentId', studentOpts(), sid)}
+    ${F.num('Length (minutes)', 'minutes', l.minutes ?? (s.length || S.settings.length), 'min="0"')}
+    ${F.sel('Status', 'status', STATUSES, l.status || 'Completed')}
+    ${F.num('Price (' + esc(S.settings.currency) + ')', 'price', l.price ?? (s.rate ?? S.settings.rate), 'min="0"')}
+    ${l.id ? '' : F.num('Repeat weekly: how many more weeks?', 'repeat', 0, 'min="0" max="52"')}
+    ${F.area('Notes', 'notes', l.notes)}</div>
+    <p class="hint">Late cancel and No-show are charged. Cancelled is free. Scheduled lessons are not charged until you mark them Completed. Repeated lessons are added as Scheduled.</p>`,
+  d => {
+    const base = { date: d.date, studentId: d.studentId, minutes: +d.minutes || 0, status: d.status, price: +d.price || 0, notes: d.notes || '' };
+    if (l.id) Object.assign(S.lessons.find(x => x.id === l.id), base);
+    else {
+      const now = Date.now();
+      S.lessons.push(Object.assign({ id: uid(), created: now }, base));
+      const n = Math.min(52, Math.max(0, parseInt(d.repeat, 10) || 0));
+      for (let i = 1; i <= n; i++) S.lessons.push(Object.assign({}, base, { id: uid(), created: now + i, date: addDays(d.date, 7 * i), status: 'Scheduled' }));
+    }
+    toast(l.id ? 'Lesson saved' : 'Lesson added');
+  });
+  const ss = f.elements.studentId;
+  ss.onchange = () => { const x = student(ss.value) || {}; f.elements.price.value = x.rate ?? S.settings.rate; f.elements.minutes.value = x.length || S.settings.length; };
+}
+
+/* payments */
+A.addPayment = () => paymentForm(null, U.payStudent);
+A.payFor = id => paymentForm(null, id);
+A.editPayment = id => paymentForm(S.payments.find(p => p.id === id));
+A.delPayment = id => ask('Delete this payment?', 'Delete', () => { S.payments = S.payments.filter(p => p.id !== id); toast('Payment deleted'); });
+function paymentForm(p, presetSid) {
+  if (!needStudent()) return;
+  p = p || {};
+  const sid = p.studentId || (student(presetSid) ? presetSid : studentsSorted()[0].id);
+  const s = student(sid) || {};
+  const b = balance(sid);
+  const defLessons = p.lessons ?? Math.max(1, b.unpaid.length || 1);
+  const ms = methods(); if (p.method && !ms.includes(p.method)) ms.push(p.method);
+  const f = openForm(p.id ? 'Edit payment' : 'New payment', `<div class="grid">
+    ${F.date('Date', 'date', p.date || today())}
+    ${F.sel('Student', 'studentId', studentOpts(), sid)}
+    ${F.num('Lessons in this payment', 'lessons', defLessons, 'min="1" step="1" required')}
+    ${F.num('Amount received (' + esc(S.settings.currency) + ')', 'amount', p.amount ?? defLessons * (+s.rate || 0), 'min="0" required')}
+    ${F.sel('Method', 'method', ms.length ? ms : ['Other'], p.method || ms[0])}
+    ${F.text('Note', 'notes', p.notes, 'placeholder="e.g. 8-lesson bundle"')}</div>
+    <p class="hint" id="pay-hint"></p>
+    <p class="hint">Every payment is a bundle of lessons. One lesson paid = a bundle of 1. Paid lessons cover the oldest unpaid lessons first.</p>`,
+  d => {
+    const o = { date: d.date, studentId: d.studentId, lessons: Math.max(1, parseInt(d.lessons, 10) || 1), amount: +d.amount || 0, method: d.method, notes: d.notes || '' };
+    if (p.id) Object.assign(S.payments.find(x => x.id === p.id), o); else S.payments.push(Object.assign({ id: uid() }, o));
+    toast('Payment saved');
+  });
+  let touched = !!p.id;
+  const hint = () => { const bb = balance(f.elements.studentId.value); f.querySelector('#pay-hint').innerHTML =
+    bb.unpaid.length ? `Unpaid now: <b>${bb.unpaid.length} lesson${bb.unpaid.length > 1 ? 's' : ''}</b> (${money(bb.owed)})` :
+    `No unpaid lessons. Prepaid lessons left: <b>${bb.credit}</b>`; };
+  const re = () => { if (touched) return; const x = student(f.elements.studentId.value) || {}; f.elements.amount.value = (parseInt(f.elements.lessons.value, 10) || 0) * (+x.rate || 0); };
+  f.elements.amount.oninput = () => touched = true;
+  f.elements.lessons.oninput = re;
+  f.elements.studentId.onchange = () => { re(); hint(); };
+  hint();
+}
+
+/* expenses */
+A.addExpense = () => expenseForm();
+A.editExpense = id => expenseForm(S.expenses.find(x => x.id === id));
+A.delExpense = id => ask('Delete this expense?', 'Delete', () => { S.expenses = S.expenses.filter(x => x.id !== id); toast('Expense deleted'); });
+function expenseForm(x) {
+  x = x || {};
+  const cats = EXP_CATS.slice(); if (x.category && !cats.includes(x.category)) cats.push(x.category);
+  openForm(x.id ? 'Edit expense' : 'New expense', `<div class="grid">
+    ${F.date('Date', 'date', x.date || today())}
+    ${F.sel('Category', 'category', cats, x.category || cats[0])}
+    ${F.text('What for', 'desc', x.desc, 'placeholder="e.g. Workbooks"')}
+    ${F.num('Amount (' + esc(S.settings.currency) + ')', 'amount', x.amount ?? '', 'min="0" required')}</div>`,
+  d => {
+    const o = { date: d.date, category: d.category, desc: d.desc.trim(), amount: +d.amount || 0 };
+    if (x.id) Object.assign(S.expenses.find(e => e.id === x.id), o); else S.expenses.push(Object.assign({ id: uid() }, o));
+    toast('Expense saved');
+  });
+}
+
+/* invoice */
+A.invoiceFor = id => { U.invStudent = id; U.invPrepay = '0'; U.invNo = ''; if (location.hash === '#invoice') render(); else location.hash = 'invoice'; };
+A.printInvoice = () => {
+  window.print();
+  const st = S.settings, used = U.invNo || (st.prefix + String(st.nextInvoice).padStart(4, '0'));
+  if (used === st.prefix + String(st.nextInvoice).padStart(4, '0')) { st.nextInvoice = (+st.nextInvoice || 0) + 1; save(); }
+  U.invNo = ''; setTimeout(render, 400);
+};
+
+/* settings & data */
+A.saveSettings = () => {
+  const f = $('#settings-form'); const d = Object.fromEntries(new FormData(f));
+  Object.assign(S.settings, { name: d.name.trim(), business: d.business.trim(), email: d.email.trim(), phone: d.phone.trim(), address: d.address,
+    currency: d.currency.trim() || '$', rate: +d.rate || 0, length: +d.length || 0, taxPct: Math.max(0, +d.taxPct || 0),
+    prefix: d.prefix, nextInvoice: Math.max(1, parseInt(d.nextInvoice, 10) || 1), termsDays: Math.max(0, parseInt(d.termsDays, 10) || 0),
+    methods: d.methods, payInfo: d.payInfo, thanks: d.thanks });
+  save(); render(); toast('Settings saved');
+};
+A.backup = () => {
+  S.settings.lastBackup = today(); save();
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tutor-tracker-backup-' + today() + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  render(); toast('Backup downloaded');
+};
+A.restore = () => $('#restore-file').click();
+$('#restore-file').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.students) || !Array.isArray(d.lessons)) throw new Error('bad');
+      ask('Replace all data on this device with this backup?', 'Restore', () => {
+      S = Object.assign(blank(), d); S.settings = Object.assign(blank().settings, d.settings || {});
+      toast('Backup restored'); });
+    } catch (err) { toast('This file is not a Tutor Business Tracker backup.'); }
+    e.target.value = '';
+  };
+  r.readAsText(file);
+};
+A.sample = () => {
+  const go = () => { S = sampleData(); save(); location.hash = 'dashboard'; render(); toast('Sample data loaded'); };
+  if (S.students.length) ask('Replace your data with sample data? Download a backup first if you want to keep it.', 'Replace', go); else go();
+};
+A.erase = () => {
+  ask('Erase ALL students, lessons, payments and expenses on this device? This cannot be undone.', 'Erase all', () => {
+  const keep = S.settings; S = blank(); S.settings = Object.assign(keep, { nextInvoice: 1 }); toast('All data erased'); });
+};
+A.installHelp = () => openForm('Add to your Home Screen', `
+  <p><b>iPhone / iPad (Safari):</b> tap the Share button <span class="tag">⬆︎</span>, then <b>Add to Home Screen</b>.</p>
+  <p><b>Android (Chrome):</b> tap the menu <span class="tag">⋮</span>, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+  <p><b>Computer (Chrome or Edge):</b> click the install icon at the right end of the address bar, or menu → <b>Install Tutor Business Tracker</b>.</p>
+  <p class="hint">After the first visit the app also works offline. Your data stays on this device only. To move it to another device, use Settings → Download backup, then Restore backup on the other device.</p>`,
+  () => true, 'Got it');
+
+/* ---------- views ---------- */
+const V = {};
+function emptyState(title, text, btn) { return `<div class="card empty"><b>${title}</b>${text}${btn ? `<div style="margin-top:14px">${btn}</div>` : ''}</div>`; }
+
+V.dashboard = () => {
+  const ym = today().slice(0, 7), y = +U.year, pct = +S.settings.taxPct || 0;
+  const inYear = (arr) => arr.filter(x => x.date && x.date.startsWith(String(y)));
+  const incM = new Array(12).fill(0), expM = new Array(12).fill(0);
+  inYear(S.payments).forEach(p => incM[+p.date.slice(5, 7) - 1] += +p.amount || 0);
+  inYear(S.expenses).forEach(x => expM[+x.date.slice(5, 7) - 1] += +x.amount || 0);
+  const incY = sum(incM, v => v), expY = sum(expM, v => v), profit = incY - expY;
+  const bals = S.students.map(s => ({ s, b: balance(s.id) }));
+  const owing = bals.filter(x => x.b.owed > 0).sort((a, b) => b.b.owed - a.b.owed);
+  const low = bals.filter(x => x.s.status === 'Active' && x.b.hasPayments && x.b.owed === 0 && x.b.credit <= 1);
+  const years = new Set([new Date().getFullYear(), y]);
+  [...S.payments, ...S.expenses, ...S.lessons].forEach(x => x.date && years.add(+x.date.slice(0, 4)));
+  let h = `<div class="bar"><h2>Dashboard</h2><button class="btn ghost sm" data-act="installHelp">＋ Add to Home Screen</button></div>`;
+  if (!storageOk) h += `<div class="note"><div class="grow">This browser is not letting the app save data (private browsing?). Open the link in a normal window.</div></div>`;
+  if (!S.students.length) {
+    h += `<div class="card welcome"><h3>Welcome! Let's set up your tracker</h3><ol>
+      <li>Open <a href="#settings">Settings</a>: your name, prices and how parents pay you.</li>
+      <li>Add your <a href="#students">students</a>.</li>
+      <li>Log lessons and payments. Invoices and totals fill in by themselves.</li></ol>
+      <button class="btn" data-act="addStudent">Add first student</button> <button class="btn ghost" data-act="sample">Explore with sample data</button></div>`;
+  } else {
+    const days = S.settings.lastBackup ? (Date.now() - new Date(S.settings.lastBackup + 'T00:00:00')) / 864e5 : 999;
+    if (days > 14) h += `<div class="note"><div class="grow">${S.settings.lastBackup ? 'Your last backup was ' + fdate(S.settings.lastBackup) + '.' : 'You have not downloaded a backup yet.'} Your data lives only on this device, so keep a copy.</div><button class="btn sm sage" data-act="backup">Download backup</button></div>`;
+  }
+  const lessonsM = S.lessons.filter(l => l.date.startsWith(ym) && CHARGED.includes(l.status)).length;
+  h += `<div class="stats">
+    <div class="stat t1"><div class="k">Income · ${new Date().toLocaleDateString('en-US', { month: 'long' })}</div><div class="v">${money(sum(S.payments.filter(p => p.date.startsWith(ym)), p => p.amount))}</div><div class="s">${lessonsM} lesson${lessonsM === 1 ? '' : 's'} taught this month</div></div>
+    <div class="stat t3"><div class="k">Waiting for payment</div><div class="v">${money(sum(owing, x => x.b.owed))}</div><div class="s">${owing.length} student${owing.length === 1 ? '' : 's'}</div></div>
+    <div class="stat t2"><div class="k">Profit · ${y}</div><div class="v">${money(profit)}</div><div class="s">${money(incY)} in · ${money(expY)} out</div></div>
+    <div class="stat"><div class="k">Set aside for taxes</div><div class="v">${money(Math.max(0, profit) * pct / 100)}</div><div class="s">${pct}% of ${y} profit · <a href="#settings">change</a></div></div>
+  </div>`;
+  h += `<div class="card"><div class="bar" style="margin:0 0 6px"><h3 style="margin:0 auto 0 0">Income & expenses by month</h3>
+    <select data-ui="year">${[...years].sort().map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+    ${chart(incM, expM)}<div class="legend"><span><i style="background:var(--terra)"></i>Income</span><span><i style="background:var(--sage)"></i>Expenses</span></div></div>`;
+  h += `<div class="cols"><div class="card"><h3>Waiting for payment</h3>${owing.length ? `<ul class="mini">${owing.map(({ s, b }) =>
+      `<li><div class="grow"><b>${esc(s.name)}</b><div class="sub">${b.unpaid.length} unpaid lesson${b.unpaid.length > 1 ? 's' : ''} · since ${fdate(b.unpaid[0].date)}</div></div><span class="tag due">${money(b.owed)}</span><button class="btn sm ghost" data-act="invoiceFor" data-id="${s.id}">Invoice</button></li>`).join('')}</ul>` : '<p class="sub">Everyone is paid up.</p>'}</div>
+    <div class="card"><h3>Prepaid lessons running low</h3>${low.length ? `<ul class="mini">${low.map(({ s, b }) =>
+      `<li><div class="grow"><b>${esc(s.name)}</b><div class="sub">${b.credit ? '1 prepaid lesson left' : 'No prepaid lessons left'}</div></div><span class="tag warn">${b.credit} left</span><button class="btn sm ghost" data-act="invoiceFor" data-id="${s.id}">Invoice</button></li>`).join('')}</ul>` : '<p class="sub">Nobody is running low.</p>'}</div></div>`;
+  return h;
+};
+function chart(inc, exp) {
+  const W = 640, H = 210, P = 8, base = H - 22, bw = (W - P * 2) / 12, max = Math.max(1, ...inc, ...exp), sc = v => (base - 10) * (v / max);
+  let g = '';
+  for (let i = 0; i < 12; i++) {
+    const x = P + i * bw, hi = sc(inc[i]), he = sc(exp[i]);
+    g += `<rect class="bi" x="${(x + bw * .14).toFixed(1)}" y="${(base - hi).toFixed(1)}" width="${(bw * .34).toFixed(1)}" height="${hi.toFixed(1)}" rx="3"><title>Income ${money(inc[i])}</title></rect>`
+       + `<rect class="be" x="${(x + bw * .52).toFixed(1)}" y="${(base - he).toFixed(1)}" width="${(bw * .34).toFixed(1)}" height="${he.toFixed(1)}" rx="3"><title>Expenses ${money(exp[i])}</title></rect>`
+       + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Income and expenses by month"><line x1="${P}" x2="${W - P}" y1="${base}" y2="${base}" stroke="#E8DFD2"/>${g}</svg>`;
+}
+
+V.students = () => {
+  let h = `<div class="bar"><h2>Students</h2><button class="btn" data-act="addStudent">＋ Add student</button></div>`;
+  if (!S.students.length) return h + emptyState('No students yet', 'Add your first student with their price per lesson.', '<button class="btn" data-act="addStudent">Add student</button>');
+  h += `<table class="list"><thead><tr><th>Student</th><th>Contact</th><th class="r">Price</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>`;
+  studentsSorted().forEach(s => {
+    const b = balance(s.id);
+    const bal = b.owed > 0 ? `<span class="tag due">Owes ${money(b.owed)}</span>` : b.credit > 0 ? `<span class="tag ok">${b.credit} prepaid left</span>` : `<span class="tag muted">Paid up</span>`;
+    h += `<tr><td class="first">${esc(s.name)}${s.subject ? `<div class="sub">${esc(s.subject)}</div>` : ''}</td>
+      <td data-label="Contact"><div>${esc(s.parent || '')}${s.email || s.phone ? `<div class="sub">${esc([s.email, s.phone].filter(Boolean).join(' · '))}</div>` : ''}</div></td>
+      <td class="r" data-label="Price"><div>${money(s.rate)}<div class="sub">${s.length || ''} min</div></div></td>
+      <td data-label="Balance">${bal}</td>
+      <td data-label="Status"><span class="tag ${s.status === 'Active' ? 'ok' : 'muted'}">${esc(s.status || 'Active')}</span></td>
+      <td class="actions"><button class="btn sm ghost" data-act="lessonFor" data-id="${s.id}">＋ Lesson</button> <button class="btn sm ghost" data-act="payFor" data-id="${s.id}">＋ Payment</button> <button class="btn sm ghost" data-act="invoiceFor" data-id="${s.id}">Invoice</button>
+        <button class="ic" title="Edit" data-act="editStudent" data-id="${s.id}">✎</button><button class="ic" title="Delete" data-act="delStudent" data-id="${s.id}">🗑</button></td></tr>`;
+  });
+  return h + '</tbody></table>';
+};
+
+V.lessons = () => {
+  const unpaidIds = new Set(); S.students.forEach(s => balance(s.id).unpaid.forEach(l => unpaidIds.add(l.id)));
+  let L = S.lessons.slice();
+  if (U.lessonStudent) L = L.filter(l => l.studentId === U.lessonStudent);
+  if (U.lessonMonth) L = L.filter(l => l.date.startsWith(U.lessonMonth));
+  L.sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+  const t = today();
+  let h = `<div class="bar"><h2>Lessons</h2>
+    <select data-ui="lessonStudent"><option value="">All students</option>${studentOpts().map(([id, n]) => `<option value="${id}"${id === U.lessonStudent ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+    <input type="month" data-ui="lessonMonth" value="${esc(U.lessonMonth)}" aria-label="Month">
+    <button class="btn" data-act="addLesson">＋ Add lesson</button></div>`;
+  if (!L.length) return h + emptyState(S.lessons.length ? 'No lessons match' : 'No lessons yet', S.lessons.length ? 'Try another student or month.' : 'Log lessons as you teach them, or add a weekly schedule.', S.students.length ? '<button class="btn" data-act="addLesson">Add lesson</button>' : '<a class="btn" href="#students">Add a student first</a>');
+  const cls = { Completed: 'ok', Scheduled: 'sch', 'Late cancel': 'warn', 'No-show': 'warn', Cancelled: 'muted' };
+  h += `<table class="list"><thead><tr><th>Date</th><th>Student</th><th>Length</th><th>Status</th><th class="r">Price</th><th>Paid?</th><th></th></tr></thead><tbody>`;
+  L.forEach(l => {
+    const charged = CHARGED.includes(l.status);
+    const paid = charged ? (unpaidIds.has(l.id) ? '<span class="tag due">Unpaid</span>' : '<span class="tag ok">Paid</span>') : '<span class="sub">—</span>';
+    h += `<tr><td class="first">${fdate(l.date)}${l.notes ? `<div class="sub">${esc(l.notes)}</div>` : ''}</td><td data-label="Student">${esc(sname(l.studentId))}</td>
+      <td data-label="Length">${l.minutes} min</td><td data-label="Status"><span class="tag ${cls[l.status] || ''}">${esc(l.status)}</span></td>
+      <td class="r" data-label="Price">${charged || l.status === 'Scheduled' ? money(l.price) : '<span class="sub">free</span>'}</td><td data-label="Paid?">${paid}</td>
+      <td class="actions">${l.status === 'Scheduled' && l.date <= t ? `<button class="btn sm sage" data-act="doneLesson" data-id="${l.id}">✓ Done</button> ` : ''}<button class="ic" title="Edit" data-act="editLesson" data-id="${l.id}">✎</button><button class="ic" title="Delete" data-act="delLesson" data-id="${l.id}">🗑</button></td></tr>`;
+  });
+  const ch = L.filter(l => CHARGED.includes(l.status));
+  return h + `</tbody></table><div class="total-line"><span>Charged lessons: <b>${ch.length}</b></span><span>Value: <b>${money(sum(ch, l => l.price))}</b></span></div>`;
+};
+
+V.payments = () => {
+  let P = S.payments.slice(); if (U.payStudent) P = P.filter(p => p.studentId === U.payStudent);
+  P.sort((a, b) => b.date.localeCompare(a.date));
+  let h = `<div class="bar"><h2>Payments</h2>
+    <select data-ui="payStudent"><option value="">All students</option>${studentOpts().map(([id, n]) => `<option value="${id}"${id === U.payStudent ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+    <button class="btn" data-act="addPayment">＋ Add payment</button></div>`;
+  if (!P.length) return h + emptyState('No payments yet', 'Each payment is a bundle of lessons: 1 lesson, 4, 8 or any number.', S.students.length ? '<button class="btn" data-act="addPayment">Add payment</button>' : '<a class="btn" href="#students">Add a student first</a>');
+  h += `<table class="list"><thead><tr><th>Date</th><th>Student</th><th>Lessons</th><th class="r">Amount</th><th class="r">Per lesson</th><th>Method</th><th></th></tr></thead><tbody>`;
+  P.forEach(p => {
+    h += `<tr><td class="first">${fdate(p.date)}${p.notes ? `<div class="sub">${esc(p.notes)}</div>` : ''}</td><td data-label="Student">${esc(sname(p.studentId))}</td>
+      <td data-label="Lessons">${p.lessons === 1 ? '1 lesson' : p.lessons + '-lesson bundle'}</td><td class="r" data-label="Amount"><b>${money(p.amount)}</b></td>
+      <td class="r" data-label="Per lesson">${money(p.lessons ? p.amount / p.lessons : 0)}</td><td data-label="Method">${esc(p.method || '')}</td>
+      <td class="actions"><button class="ic" title="Edit" data-act="editPayment" data-id="${p.id}">✎</button><button class="ic" title="Delete" data-act="delPayment" data-id="${p.id}">🗑</button></td></tr>`;
+  });
+  return h + `</tbody></table><div class="total-line"><span>Payments: <b>${P.length}</b></span><span>Total: <b>${money(sum(P, p => p.amount))}</b></span></div>`;
+};
+
+V.invoice = () => {
+  let h = `<div class="bar no-print"><h2>Invoice</h2></div>`;
+  if (!S.students.length) return h + emptyState('Nothing to invoice yet', 'Add a student and their lessons first.', '<a class="btn" href="#students">Add student</a>');
+  const owingFirst = studentsSorted().map(s => ({ s, b: balance(s.id) })).sort((a, b) => (b.b.owed > 0) - (a.b.owed > 0));
+  if (!student(U.invStudent)) U.invStudent = owingFirst[0].s.id;
+  const s = student(U.invStudent), b = balance(s.id), st = S.settings;
+  const pre = Math.max(0, parseInt(U.invPrepay, 10) || 0);
+  const lines = b.unpaid.map(l => ({ date: l.date, desc: `${s.subject || 'Lesson'} · ${l.minutes} min${l.status !== 'Completed' ? ' (' + l.status.toLowerCase() + ')' : ''}`, amt: +l.price || 0 }));
+  if (pre) lines.push({ date: '', desc: `Prepayment · ${pre} upcoming lesson${pre > 1 ? 's' : ''} × ${money(s.rate)}`, amt: pre * (+s.rate || 0), raw: true });
+  const total = sum(lines, x => x.amt);
+  const defNo = st.prefix + String(st.nextInvoice).padStart(4, '0');
+  const no = U.invNo || defNo;
+  const due = addDays(U.invDate || today(), +st.termsDays || 0);
+  h += `<div class="inv-controls no-print">
+    <label class="fld"><span>Student</span><select data-ui="invStudent">${owingFirst.map(({ s: x, b: bb }) => `<option value="${x.id}"${x.id === s.id ? ' selected' : ''}>${esc(x.name)}${bb.owed > 0 ? ' · owes ' + S.settings.currency + nf.format(bb.owed) : ''}</option>`).join('')}</select></label>
+    <label class="fld"><span>Invoice date</span><input type="date" data-ui="invDate" value="${esc(U.invDate)}"></label>
+    <label class="fld"><span>Prepay upcoming lessons</span><input type="number" min="0" step="1" inputmode="numeric" data-ui="invPrepay" value="${pre}"></label>
+    <label class="fld"><span>Invoice no.</span><input data-ui="invNo" value="${esc(no)}"></label></div>
+    <div class="bar no-print" style="justify-content:flex-end"><span class="sub" style="margin-right:auto">The invoice lists only what is due: unpaid lessons plus any prepayment you add.</span><button class="btn" data-act="printInvoice">Print / Save as PDF</button></div>`;
+  const who = st.business || st.name || 'Your name';
+  const contact = [st.business && st.name ? st.name : '', st.email, st.phone].filter(Boolean).map(esc).join(' · ');
+  h += `<div class="sheet"><div class="sh-top"><div><div class="sh-biz">${esc(who)}</div><div class="sh-c">${contact}${st.address ? '<br>' + esc(st.address).replace(/\n/g, '<br>') : ''}</div></div><div class="sh-title">Invoice</div></div>
+    <div class="sh-meta"><div><div class="lbl">Bill to</div><b>${esc(s.parent || s.name)}</b>${s.parent ? `<div>for ${esc(s.name)}</div>` : ''}<div class="sub">${esc([s.email, s.phone].filter(Boolean).join(' · '))}</div></div>
+    <div class="kv"><span>Invoice no.</span><b>${esc(no)}</b><span>Date</span><b>${fdate(U.invDate)}</b><span>Due</span><b>${fdate(due)}</b></div></div>`;
+  if (!lines.length) {
+    h += `<div class="sh-empty">No unpaid lessons for ${esc(s.name)}.${b.credit ? ` ${b.credit} prepaid lesson${b.credit > 1 ? 's' : ''} left.` : ''}<br>To bill in advance, enter a number in “Prepay upcoming lessons”.</div>`;
+  } else {
+    h += `<table class="sh-t"><thead><tr><th>Date</th><th>Description</th><th class="r">Amount</th></tr></thead><tbody>${lines.map(x =>
+      `<tr><td>${x.date ? fdate(x.date) : ''}</td><td>${x.raw ? x.desc : esc(x.desc)}</td><td class="r">${money(x.amt)}</td></tr>`).join('')}</tbody></table>
+      <div class="sh-total"><span>Total due</span><b>${money(total)}</b></div>`;
+    if (pre && b.credit + pre) h += `<p class="sh-note">After this payment ${s.name ? esc(s.name) + ' will have' : 'there will be'} ${b.credit + pre} prepaid lesson${b.credit + pre > 1 ? 's' : ''}.</p>`;
+  }
+  if (st.payInfo) h += `<div class="sh-pay"><div class="lbl">How to pay</div>${esc(st.payInfo).replace(/\n/g, '<br>')}</div>`;
+  h += `<div class="sh-foot">${esc(st.thanks || 'Thank you!')}</div></div>`;
+  return h;
+};
+
+V.expenses = () => {
+  const y = U.expYear;
+  let X = S.expenses.slice(); if (y) X = X.filter(x => x.date.startsWith(y));
+  X.sort((a, b) => b.date.localeCompare(a.date));
+  const years = new Set([String(new Date().getFullYear())]); S.expenses.forEach(x => years.add(x.date.slice(0, 4)));
+  let h = `<div class="bar"><h2>Expenses</h2>
+    <select data-ui="expYear"><option value="">All years</option>${[...years].sort().reverse().map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    <button class="btn" data-act="addExpense">＋ Add expense</button></div>`;
+  if (!X.length) return h + emptyState('No expenses' + (y ? ' in ' + esc(y) : ''), 'Books, apps, travel and supplies. They lower your profit and your tax set-aside.', '<button class="btn" data-act="addExpense">Add expense</button>');
+  const byCat = {}; X.forEach(x => byCat[x.category] = (byCat[x.category] || 0) + (+x.amount || 0));
+  h += `<table class="list"><thead><tr><th>Date</th><th>Category</th><th>What for</th><th class="r">Amount</th><th></th></tr></thead><tbody>`;
+  X.forEach(x => {
+    h += `<tr><td class="first">${fdate(x.date)}</td><td data-label="Category">${esc(x.category)}</td><td data-label="What for">${esc(x.desc || '')}</td><td class="r" data-label="Amount">${money(x.amount)}</td>
+      <td class="actions"><button class="ic" title="Edit" data-act="editExpense" data-id="${x.id}">✎</button><button class="ic" title="Delete" data-act="delExpense" data-id="${x.id}">🗑</button></td></tr>`;
+  });
+  h += `</tbody></table><div class="total-line"><span>Total: <b>${money(sum(X, x => x.amount))}</b></span></div>`;
+  h += `<div class="card" style="margin-top:14px"><h3>By category</h3><ul class="mini">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<li><div class="grow">${esc(c)}</div><b>${money(v)}</b></li>`).join('')}</ul></div>`;
+  return h;
+};
+
+V.settings = () => {
+  const st = S.settings;
+  return `<div class="bar"><h2>Settings</h2><button class="btn" data-act="saveSettings">Save settings</button></div>
+  <form id="settings-form" class="card set" onsubmit="event.preventDefault();A.saveSettings()">
+    <h3>About you (shown on invoices)</h3><div class="grid">
+      ${F.text('Your name', 'name', st.name)}${F.text('Business name (optional)', 'business', st.business)}
+      ${F.text('Email', 'email', st.email, 'type="email" inputmode="email"')}${F.text('Phone', 'phone', st.phone, 'type="tel"')}
+      ${F.area('Address (optional)', 'address', st.address)}</div>
+    <h3>Prices and money</h3><div class="grid">
+      ${F.text('Currency symbol', 'currency', st.currency, 'maxlength="4"')}
+      ${F.num('Default price per lesson', 'rate', st.rate, 'min="0"')}
+      ${F.num('Default lesson length (minutes)', 'length', st.length, 'min="0"')}
+      ${F.num('Set aside for taxes (% of profit)', 'taxPct', st.taxPct, 'min="0" max="100"')}
+      <label class="fld wide"><span>Payment methods (comma separated)</span><input name="methods" value="${esc(st.methods)}"></label></div>
+    <h3>Invoices</h3><div class="grid">
+      ${F.text('Invoice number prefix', 'prefix', st.prefix)}${F.num('Next invoice number', 'nextInvoice', st.nextInvoice, 'min="1" step="1"')}
+      ${F.num('Payment due in (days)', 'termsDays', st.termsDays, 'min="0" step="1"')}${F.text('Closing line', 'thanks', st.thanks)}
+      ${F.area('How parents can pay you (e.g. Venmo @name, Zelle email)', 'payInfo', st.payInfo)}</div>
+    <p class="hint">The tax set-aside is a simple savings estimate, not tax advice. Check your real rate with a tax professional.</p>
+    <button class="btn" type="submit">Save settings</button>
+  </form>
+  <div class="card"><h3>Your data</h3>
+    <p class="sub">Everything is saved only on this device, in this browser. Nothing is sent anywhere. Download a backup now and then, and use it to move your data to another phone or computer.</p>
+    <p class="sub">Last backup: <b>${st.lastBackup ? fdate(st.lastBackup) : 'never'}</b></p>
+    <div class="bar" style="margin:10px 0 0"><button class="btn sage" data-act="backup">Download backup</button><button class="btn ghost" data-act="restore">Restore backup</button><button class="btn ghost" data-act="installHelp">Add to Home Screen</button></div>
+    <div class="bar" style="margin:10px 0 0"><button class="btn ghost" data-act="sample">Load sample data</button><button class="btn danger" data-act="erase">Erase all data</button></div>
+  </div>`;
+};
+
+/* ---------- render ---------- */
+const TABS = [['dashboard', 'Dashboard'], ['students', 'Students'], ['lessons', 'Lessons'], ['payments', 'Payments'], ['invoice', 'Invoice'], ['expenses', 'Expenses'], ['settings', 'Settings']];
+function render() {
+  const tab = location.hash.slice(1).split('?')[0];
+  const t = TABS.some(x => x[0] === tab) ? tab : 'dashboard';
+  $('#nav').innerHTML = TABS.map(([k, l]) => `<a href="#${k}" class="${k === t ? 'on' : ''}">${l}</a>`).join('');
+  $('#view').innerHTML = V[t]() + `<div class="foot">Tutor Studio · Tutor Business Tracker · Licensed for one tutor</div>`;
+  const on = document.querySelector('#nav a.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+/* ---------- sample data ---------- */
+function sampleData() {
+  const d = blank();
+  Object.assign(d.settings, { name: 'Maria Lopez', business: 'Maria Lopez Tutoring', email: 'maria@example.com', phone: '(555) 014-2290',
+    address: 'Austin, TX', rate: 55, payInfo: 'Venmo @maria-tutor or Zelle maria@example.com', lastBackup: today() });
+  const list = [['Emma Carter', 'Math', 'Laura Carter', 60, 60], ['Noah Kim', 'Piano', 'David Kim', 45, 45], ['Ava Patel', 'Chemistry', 'Priya Patel', 65, 60], ['Liam Brooks', 'Reading', 'Jen Brooks', 50, 60]];
+  const t = new Date(), dayAt = (w, i) => { const x = new Date(t); x.setDate(t.getDate() - w * 7 - i); return ymd(x); };
+  list.forEach(([name, subject, parent, rate, length], i) => {
+    const id = 'smp' + i;
+    d.students.push({ id, name, subject, parent, email: parent.split(' ')[0].toLowerCase() + '@example.com', phone: '', rate, length, status: 'Active', notes: '' });
+    for (let w = 11; w >= 0; w--) {
+      const status = (w === 5 && i === 1) ? 'Late cancel' : (w === 8 && i === 2) ? 'Cancelled' : 'Completed';
+      d.lessons.push({ id: uid(), created: 100 - w, date: dayAt(w, i), studentId: id, minutes: length, status, price: rate, notes: '' });
+    }
+    d.lessons.push({ id: uid(), created: 200, date: dayAt(-1, i), studentId: id, minutes: length, status: 'Scheduled', price: rate, notes: '' });
+  });
+  const pay = (i, w, n, method, note) => { const s = d.students[i]; d.payments.push({ id: uid(), date: dayAt(w, i), studentId: s.id, lessons: n, amount: n * s.rate * (n >= 8 ? .95 : 1), method, notes: note || '' }); };
+  pay(0, 11, 4, 'Zelle', '4-lesson bundle'); pay(0, 7, 4, 'Zelle', '4-lesson bundle'); pay(0, 3, 4, 'Zelle', '4-lesson bundle');
+  pay(1, 11, 4, 'Venmo'); pay(1, 7, 4, 'Venmo');
+  pay(2, 11, 10, 'Check', '10-lesson bundle, 5% off'); pay(2, 2, 5, 'Check');
+  for (let w = 11; w >= 1; w--) pay(3, w, 1, w % 2 ? 'Cash' : 'Venmo');
+  const ex = [[10, 'Books', 'SAT prep workbooks', 64.5], [9, 'Software & apps', 'Zoom Pro', 15.99], [5, 'Software & apps', 'Zoom Pro', 15.99], [1, 'Software & apps', 'Zoom Pro', 15.99], [8, 'Advertising', 'Local Facebook ad', 40], [6, 'Travel & mileage', 'Gas for home visits', 38.2], [3, 'Teaching materials', 'Whiteboard & markers', 27.4]];
+  ex.forEach(([w, category, desc, amount]) => d.expenses.push({ id: uid(), date: dayAt(w, 2), category, desc, amount }));
+  return d;
+}
+
+/* ---------- start ---------- */
+load();
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
